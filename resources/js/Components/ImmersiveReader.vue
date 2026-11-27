@@ -3,7 +3,7 @@
  * Fullscreen magazine reader.
  * - Fullscreen API where supported (incl. webkit-prefixed iPadOS); otherwise a fixed 100dvh overlay (iPhone Safari).
  * - Cover is "page 0", then the edition pages. Original pages or Comfort Reading (reflowed text).
- * - Prev/next buttons, tap zones, swipe, keyboard (←/→, PageUp/PageDown, Home/End, Esc), progress bar + scrubber.
+ * - Prev/next in the footer bar only, tap zones, swipe, keyboard (←/→, PageUp/PageDown, Home/End, Esc), progress bar + scrubber.
  * - Controls auto-hide after a few seconds and come back on tap / mouse move.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
@@ -290,21 +290,10 @@ onBeforeUnmount(() => {
                         <p v-else>{{ b.text }}</p>
                     </template>
                     <p v-if="!currentBlocks.length" class="opacity-70">No text on this page. Switch to Original pages to see it.</p>
-                    <div class="reading-end">
-                        <button v-if="canNext" type="button" class="ir-next-btn" @click.stop="next">Next page <Icon name="arrow-right" /></button>
-                        <p v-else class="text-sm opacity-60">End of edition</p>
-                    </div>
+                    <p v-if="!canNext" class="reading-end text-sm opacity-60">End of edition</p>
                 </article>
             </Transition>
         </main>
-
-        <!-- Side arrows (pointer devices) -->
-        <button type="button" class="ir-side left-3" :disabled="!canPrev" @click.stop="prev" aria-label="Previous page">
-            <Icon name="chevron-left" class="!h-6 !w-6" />
-        </button>
-        <button type="button" class="ir-side right-3" :disabled="!canNext" @click.stop="next" aria-label="Next page">
-            <Icon name="chevron-right" class="!h-6 !w-6" />
-        </button>
 
         <!-- Bottom bar -->
         <footer class="ir-bar ir-bottom" :aria-hidden="!chrome">

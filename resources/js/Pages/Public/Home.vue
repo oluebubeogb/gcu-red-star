@@ -3,7 +3,6 @@ import { Link, usePage } from '@inertiajs/vue3';
 import SiteLayout from '@/Layouts/SiteLayout.vue';
 import EditionCard from '@/Components/EditionCard.vue';
 import EmptyState from '@/Components/EmptyState.vue';
-import StarMark from '@/Components/StarMark.vue';
 import Countdown from '@/Components/Countdown.vue';
 import AdCard from '@/Components/AdCard.vue';
 import Reveal from '@/Components/Reveal.vue';
@@ -23,9 +22,7 @@ const pillars = [
             <div class="pointer-events-none absolute -bottom-32 left-10 h-80 w-80 rounded-full bg-brown/40 blur-3xl"></div>
             <div class="relative mx-auto grid max-w-6xl items-center gap-10 px-5 py-16 md:grid-cols-[1.3fr_1fr] md:py-24">
                 <div>
-                    <p class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-pink">
-                        <StarMark class="h-3.5 w-3.5" /> GCU · Founded 1929
-                    </p>
+                    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-pink">GCU · Founded 1929</p>
                     <h1 class="mt-6 font-masthead text-5xl font-extrabold leading-[1.02] tracking-tight md:text-7xl">The Red Star</h1>
                     <p class="mt-4 font-masthead text-xl italic text-milk/90 md:text-2xl">The Voice of Government College Umuahia</p>
                     <p class="mt-6 max-w-xl text-lg text-milk/85">A digital home for every edition — read on any device, search the archive, and contribute to the next issue.</p>

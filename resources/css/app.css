@@ -155,7 +155,7 @@ html.reader-open, html.reader-open body { overflow: hidden; overscroll-behavior:
 }
 .ir-icon:hover, .ir-icon.on { background: var(--ir-line); }
 .ir-icon:disabled { opacity: .3; }
-.ir-icon:focus-visible, .ir-side:focus-visible, .ir-seg button:focus-visible, .ir-chip:focus-visible, .ir-swatch:focus-visible { outline: 2px solid var(--ir-accent); outline-offset: 2px; }
+.ir-icon:focus-visible, .ir-seg button:focus-visible, .ir-chip:focus-visible, .ir-swatch:focus-visible { outline: 2px solid var(--ir-accent); outline-offset: 2px; }
 
 .ir-seg { display: flex; border-radius: 9999px; padding: 3px; background: var(--ir-line); font-size: .8rem; font-weight: 700; }
 .ir-seg button { display: inline-flex; align-items: center; gap: .35rem; border-radius: 9999px; padding: .4rem .8rem; opacity: .75; transition: background-color .2s ease, opacity .2s ease; }
@@ -199,21 +199,7 @@ html.reader-open, html.reader-open body { overflow: hidden; overscroll-behavior:
     padding: calc(max(.5rem, env(safe-area-inset-top)) + 4.5rem) max(1.25rem, env(safe-area-inset-right)) calc(max(.6rem, env(safe-area-inset-bottom)) + 5.5rem) max(1.25rem, env(safe-area-inset-left));
 }
 @media (min-width: 768px) { .ir-article { padding-left: 2rem; padding-right: 2rem; } }
-.ir-next-btn { display: inline-flex; align-items: center; gap: .4rem; transition: transform .15s ease; border-radius: 9999px; padding: .7rem 1.4rem; font-weight: 700; font-size: .95rem; background: var(--ir-accent); color: #fff; }
-.theme-dark .ir-next-btn { color: #141110; }
-
-.ir-side {
-    position: absolute; top: 50%; z-index: 2; transform: translateY(-50%);
-    display: none; align-items: center; justify-content: center;
-    width: 3rem; height: 3rem; border-radius: 9999px;
-    background: var(--ir-bar); color: var(--ir-fg); border: 1px solid var(--ir-line);
-    box-shadow: 0 8px 24px -12px rgba(0, 0, 0, .4);
-    transition: opacity .28s ease;
-}
-.ir-side:disabled { opacity: 0 !important; pointer-events: none; }
-@media (hover: hover) and (pointer: fine) { .ir-side { display: inline-flex; } }
-.chrome-hidden .ir-side { opacity: 0; pointer-events: none; }
-
+.theme-dark 
 .ir-range { -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 2.75rem; background: transparent; cursor: pointer; }
 .ir-range::-webkit-slider-runnable-track { height: 4px; border-radius: 9999px; background: linear-gradient(to right, var(--ir-accent) var(--p, 0%), var(--ir-line) var(--p, 0%)); }
 .ir-range::-moz-range-track { height: 4px; border-radius: 9999px; background: var(--ir-line); }

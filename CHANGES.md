@@ -18,7 +18,8 @@
 ## 2. Immersive reader (`resources/js/Components/ImmersiveReader.vue`)
 - "Start reading" (detail page), tapping the cover, the "Fullscreen" toolbar button or clicking a page opens it.
 - Fullscreen API (incl. webkit prefix); CSS fixed 100dvh overlay fallback for iPhone Safari. Site chrome hidden, body scroll locked, theme-color matched.
-- Cover is page 0, then pages. Prev/next buttons, side arrows (pointer devices), tap zones (left/right third), swipe, keyboard (←/→, PageUp/Down, Space, Home/End, Esc).
+- Cover is page 0, then pages. Prev/next live in the footer bar only (no duplicate buttons), plus tap zones (left/right third), swipe and keyboard (←/→, PageUp/Down, Space, Home/End, Esc).
+- Follow-up: removed the floating side prev/next arrows and the in-text "Next page" button at the end of each Text page; the footer bar's prev/next remain. "End of edition" note kept on the last page.
 - Page indicator, scrubber + thin progress line. Controls auto-hide after ~3 s and return on tap / mouse move. Exit button; leaving native fullscreen closes the reader.
 - Original pages or Text (Comfort Reading) mode; Aa settings: text size, Serif/Sans, light/sepia/dark (remembered per device). Safe-area insets respected; reduced motion honoured.
 
@@ -51,6 +52,11 @@
 - Member profile: "Contributions to The Red Star" with icon count chips and item lists linking to the edition/page (accepted pieces link to an archive search for their title, as submissions have no public page).
 - Any type with 0 is omitted; with no contributions at all the whole section is hidden. The old "0 accepted contributions" pill is gone; student badges kept.
 - Member lists (sets, houses, homecoming) show non-zero "published" / "tagged" counts on each member chip.
+
+## 10. Brand mark clean-up
+- Home hero "GCU · Founded 1929" label is now plain text: no tinted pill background and no star icon.
+- Removed the red star icon from the right of the footer's bottom bar.
+- Checked other placements: the header/footer wordmark (badge image + "The Red Star", no background chip), mobile menu and reader carry no such mark; nothing else changed.
 
 ## Tests
 - New: `tests/Feature/SeedCoversTest.php`, `tests/Feature/ContributionsTest.php`. Updated `Phase7Test` (pronouns no longer in the member payload).

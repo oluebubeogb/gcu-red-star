@@ -2,7 +2,6 @@
 import { ref } from 'vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import Wordmark from '@/Components/Wordmark.vue';
-import StarMark from '@/Components/StarMark.vue';
 import Icon from '@/Components/Icon.vue';
 
 defineProps({ title: String });
@@ -94,9 +93,8 @@ const year = new Date().getFullYear();
                 </div>
             </div>
             <div class="border-t border-white/10">
-                <div class="mx-auto flex max-w-6xl items-center justify-between px-5 py-5 text-xs text-milk/50">
+                <div class="mx-auto max-w-6xl px-5 py-5 text-xs text-milk/50">
                     <span>© {{ year }} The Red Star · Government College Umuahia</span>
-                    <StarMark class="h-4 w-4 text-star" />
                 </div>
             </div>
         </footer>
