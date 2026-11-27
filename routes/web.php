@@ -105,6 +105,8 @@ Route::middleware(['auth', 'verified', 'can:editorial'])->prefix('hq')->name('hq
     Route::put('/commerce/sponsorships/{sponsorship}', [HqCommerce::class, 'reviewSponsorship'])->name('sponsorships.review');
     Route::put('/commerce/businesses/{business:id}', [HqCommerce::class, 'reviewBusiness'])->name('businesses.review');
     Route::put('/commerce/ads/{ad}', [HqCommerce::class, 'reviewAd'])->name('ads.review');
+    Route::post('/commerce/ads/{ad}/image', [HqCommerce::class, 'adImage'])->name('ads.image');
+    Route::delete('/commerce/ads/{ad}/image', [HqCommerce::class, 'removeAdImage'])->name('ads.image.destroy');
     Route::put('/commerce/slots/{slot}', [HqCommerce::class, 'updateSlot'])->name('slots.update');
     Route::put('/commerce/featured-price', [HqCommerce::class, 'updateFeaturedPrice'])->name('featured.price');
     Route::put('/commerce/print/{edition:id}', [HqCommerce::class, 'updatePrint'])->name('print.update');

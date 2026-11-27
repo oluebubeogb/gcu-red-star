@@ -7,6 +7,7 @@ import Countdown from '@/Components/Countdown.vue';
 import AdCard from '@/Components/AdCard.vue';
 import Reveal from '@/Components/Reveal.vue';
 import Icon from '@/Components/Icon.vue';
+import NoticeCard from '@/Components/NoticeCard.vue';
 defineProps({ latest: Array, stats: Object, homecoming: Object, feature: Object, announcements: Array, banner: Object, notices: { type: Array, default: () => [] } });
 const user = usePage().props.auth.user;
 const pillars = [
@@ -74,13 +75,8 @@ const pillars = [
 
         <section v-if="notices.length" class="mx-auto max-w-6xl px-5 pt-10">
             <p class="eyebrow"><Icon name="bell" />Notices</p>
-            <div class="mt-3 grid gap-3 md:grid-cols-2">
-                <Reveal v-for="(n, i) in notices" :key="n.id" :delay="i * 70"><div :class="n.kind === 'obituary' ? 'bg-ink text-milk' : 'bg-white'" class="card-lift flex gap-4 rounded-2xl p-4 ring-1 ring-brown-soft/30">
-                    <img v-if="n.image" :src="n.image" :alt="n.title" class="h-20 w-20 rounded-lg object-cover" />
-                    <div><p class="text-[10px] font-semibold uppercase tracking-[0.2em] opacity-60">{{ n.kind === 'obituary' ? 'In memoriam' : 'Congratulations' }} · from {{ n.advertiser }}</p>
-                        <p class="font-display text-lg font-bold">{{ n.title }}</p><p v-if="n.body" class="text-sm opacity-80">{{ n.body }}</p>
-                        <a v-if="n.url" :href="n.url" target="_blank" rel="noopener" class="text-xs font-semibold underline">More</a></div>
-                </div></Reveal>
+            <div class="mt-3 grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <Reveal v-for="(n, i) in notices" :key="n.id" :delay="i * 70"><NoticeCard :notice="n" /></Reveal>
             </div>
         </section>
 
@@ -104,11 +100,17 @@ const pillars = [
         <section v-if="feature || announcements.length" class="mx-auto grid max-w-6xl gap-6 px-5 pb-16 md:grid-cols-2">
             <Reveal v-if="feature"><div class="rounded-3xl bg-card shadow-soft p-8 ring-1 ring-brown-soft/30">
                 <p class="eyebrow"><Icon name="star" />Old Boy of the month · {{ feature.month }}</p>
-                <div class="mt-3 flex items-center gap-4">
-                    <img v-if="feature.member.avatar" :src="feature.member.avatar" :alt="feature.member.name" class="h-16 w-16 rounded-full object-cover" />
-                    <h3 class="font-display text-2xl font-bold">{{ feature.member.name }}</h3>
+                <div class="mt-4 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4">
+                    <img v-if="feature.member.avatar" :src="feature.member.avatar" :alt="feature.member.name" class="h-16 w-16 rounded-full object-cover ring-2 ring-blush ring-offset-2 ring-offset-card sm:h-20 sm:w-20" />
+                    <span v-else class="flex h-16 w-16 items-center justify-center rounded-full bg-star font-display text-2xl font-bold text-white sm:h-20 sm:w-20">{{ feature.member.name.charAt(0) }}</span>
+                    <div class="min-w-0">
+                        <h3 class="font-display text-xl font-bold leading-tight sm:text-2xl">{{ feature.member.name }}</h3>
+                        <p v-if="feature.member.admission_year || feature.member.house" class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink/65">
+                            <span v-if="feature.member.admission_year" class="inline-flex items-center gap-1"><Icon name="calendar" class="text-brown/70" />Set of {{ feature.member.admission_year }}</span>
+                            <span v-if="feature.member.house" class="inline-flex items-center gap-1"><Icon name="shield" class="text-brown/70" />{{ feature.member.house }}</span>
+                        </p>
+                    </div>
                 </div>
-                <p class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink/60"><span v-if="feature.member.admission_year" class="inline-flex items-center gap-1"><Icon name="calendar" />Set of {{ feature.member.admission_year }}</span><span v-if="feature.member.house" class="inline-flex items-center gap-1"><Icon name="shield" />{{ feature.member.house }}</span></p>
                 <p class="mt-4 whitespace-pre-line text-ink/80">{{ feature.blurb }}</p>
                 <Link v-if="feature.member.public" :href="route('members.show', feature.member.username)" class="btn-micro mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-star">View profile<Icon name="arrow-right" class="icon-nudge" /></Link>
             </div></Reveal>

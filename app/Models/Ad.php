@@ -24,10 +24,20 @@ class Ad extends Model implements Payable
 
     public function returnUrl(): string { return route('advertise'); }
 
+    /** JPEG fallback written next to bundled seed photos ("….webp" → "…-fallback.jpg"); only checked for seed/ keys. */
+    public function imageFallbackUrl(): ?string
+    {
+        if (! $this->image_path || ! str_starts_with($this->image_path, 'seed/') || ! str_ends_with($this->image_path, '.webp')) return null;
+        $key = substr($this->image_path, 0, -5).'-fallback.jpg';
+        $storage = app(MagazineStorage::class);
+        return $storage->exists($key) ? $storage->url($key) : null;
+    }
+
     public function card(): array
     {
         return $this->only(['id', 'kind', 'advertiser', 'title', 'body', 'slot_key']) + [
             'image' => $this->image_path ? app(MagazineStorage::class)->url($this->image_path) : null,
+            'image_fallback' => $this->imageFallbackUrl(),
             'url' => $this->link_url ? route('ads.click', $this->id) : null,
         ];
     }

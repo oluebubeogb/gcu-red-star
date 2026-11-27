@@ -101,6 +101,25 @@ class CommerceController extends Controller
         return back()->with('status', 'Creative '.$d['status'].'.');
     }
 
+    /** Add or replace the optional image on an ad or notice (HQ). */
+    public function adImage(Request $request, Ad $ad)
+    {
+        $request->validate(['image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096']]);
+        $old = $ad->image_path;
+        $ad->update(['image_path' => $this->storage->putFile('commerce/ads', $request->file('image'))]);
+        if ($old && ! str_starts_with($old, 'seed/')) { try { $this->storage->delete($old); } catch (\Throwable) {} }
+        return back()->with('status', 'Image saved.');
+    }
+
+    /** Remove the optional image from an ad or notice (HQ). */
+    public function removeAdImage(Ad $ad)
+    {
+        $old = $ad->image_path;
+        $ad->update(['image_path' => null]);
+        if ($old && ! str_starts_with($old, 'seed/')) { try { $this->storage->delete($old); } catch (\Throwable) {} }
+        return back()->with('status', 'Image removed.');
+    }
+
     public function updateSlot(Request $request, AdSlot $slot)
     {
         $d = $request->validate(['price_naira' => ['required', 'numeric', 'min:0'], 'period_days' => ['required', 'integer', 'min:1', 'max:365'], 'active' => ['boolean']]);

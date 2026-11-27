@@ -2,11 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Models\Ad;
 use App\Models\Edition;
 use App\Models\User;
 use App\Storage\MagazineStorage;
 use App\Support\DemoData;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -54,5 +56,54 @@ class SeedCoversTest extends TestCase
         $this->artisan('redstar:seed-covers')->assertSuccessful();
         $this->assertSame('seed/editions/inter-house-sports-2024/cover.webp', $demo->fresh()->cover_path);
         Storage::disk('magazines')->assertExists('seed/editions/inter-house-sports-2024/cover-thumb.webp');
+    }
+
+    public function test_seeded_banner_and_notice_get_bundled_photos_and_class_of_83_attribution(): void
+    {
+        $admin = User::factory()->create(['username' => 'ads', 'role' => 'admin']);
+        $this->actingAs($admin)->post('/hq/demo', ['count' => 3])->assertSessionHasNoErrors();
+        $banner = Ad::where('title', 'Come home in December')->firstOrFail();
+        $notice = Ad::where('title', 'Congratulations to the Class of 1975')->firstOrFail();
+        $this->assertSame('seed/ads/homecoming-banner.webp', $banner->image_path);
+        $this->assertSame('GCUOBA Class of 1976', $banner->advertiser);
+        $this->assertSame('seed/ads/notice-class-of-83.webp', $notice->image_path);
+        $this->assertStringContainsString('1983', $notice->advertiser);
+        $this->assertStringContainsString("Class of '83 congratulates the Class of 1975", $notice->body);
+        Storage::disk('magazines')->assertExists(['seed/ads/notice-class-of-83-fallback.jpg', 'seed/ads/homecoming-banner-fallback.jpg']);
+        $this->assertNotNull($notice->card()['image_fallback']);
+
+        auth()->logout();
+        $this->get('/')->assertInertia(fn (Assert $p) => $p
+            ->where('banner.image', fn ($u) => str_contains($u, 'homecoming-banner.webp'))
+            ->where('notices', fn ($n) => collect($n)->contains(fn ($x) => str_contains((string) $x['image'], 'notice-class-of-83'))));
+    }
+
+    public function test_seed_covers_command_refreshes_existing_demo_notice(): void
+    {
+        $owner = User::factory()->create();
+        $ad = Ad::forceCreate(['user_id' => $owner->id, 'slot_key' => 'notice', 'kind' => 'congratulatory', 'advertiser' => 'Class of 1975',
+            'email' => 'x@example.com', 'title' => 'Congratulations to the Class of 1975', 'body' => 'old', 'audience' => 'all', 'periods' => 1,
+            'starts_on' => now()->subDay()->toDateString(), 'ends_on' => now()->addDay()->toDateString(), 'amount_kobo' => 1, 'status' => 'approved',
+            'paid_at' => now(), 'is_demo' => true]);
+        $this->artisan('redstar:seed-covers')->assertSuccessful();
+        $ad->refresh();
+        $this->assertSame('seed/ads/notice-class-of-83.webp', $ad->image_path);
+        $this->assertStringContainsString('1983', $ad->advertiser);
+    }
+
+    public function test_hq_can_add_and_remove_an_image_on_a_notice(): void
+    {
+        $admin = User::factory()->create(['username' => 'hqimg', 'role' => 'admin', 'email_verified_at' => now()]);
+        $ad = Ad::forceCreate(['user_id' => $admin->id, 'slot_key' => 'notice', 'kind' => 'congratulatory', 'advertiser' => 'Someone',
+            'email' => 'x@example.com', 'title' => 'No image yet', 'audience' => 'all', 'periods' => 1,
+            'starts_on' => now()->toDateString(), 'ends_on' => now()->addDay()->toDateString(), 'amount_kobo' => 1, 'status' => 'approved', 'paid_at' => now()]);
+        $this->assertNull($ad->card()['image']);
+        $this->actingAs($admin)->post("/hq/commerce/ads/{$ad->id}/image", ['image' => UploadedFile::fake()->image('n.jpg', 600, 400)])->assertSessionHasNoErrors();
+        $key = $ad->fresh()->image_path;
+        $this->assertNotNull($key);
+        Storage::disk('magazines')->assertExists($key);
+        $this->actingAs($admin)->delete("/hq/commerce/ads/{$ad->id}/image");
+        $this->assertNull($ad->fresh()->image_path);
+        Storage::disk('magazines')->assertMissing($key);
     }
 }

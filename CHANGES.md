@@ -58,6 +58,18 @@
 - Removed the red star icon from the right of the footer's bottom bar.
 - Checked other placements: the header/footer wordmark (badge image + "The Red Star", no background chip), mobile menu and reader carry no such mark; nothing else changed.
 
+## 11. Round 3
+- **Mobile menu grid:** menu items are tiles (icon + label) in a responsive grid: 2 columns on phones, 3 from 560px, 4 on tablets (≥768px), with generous gaps/padding; Sign in / Join free sit in a 2-column row below. Desktop nav unchanged (≥1024px).
+- **Old Boy of the Month:** two columns: circular avatar (initial fallback) | name on line 1, then a row with set (calendar icon) and house (shield icon).
+- **Edition card hover:** the card link now has inner padding and a soft card background on hover/focus, so the cover, tags and title sit inside the hover container (≈14–16px from its edge on all sizes); a negative margin keeps the grid alignment unchanged.
+- **Notices with images:** notices and ads already had an optional `ads.image_path` column and an optional image upload on the public Advertise form, so **no new migration** was needed. New `NoticeCard` shows the image on top of the notice; tapping it opens a detail dialog with the full image and text. Notices without images render as before.
+  HQ → Commerce → Ads & notices gains **Add / Replace / Remove image** per ad or notice (`POST/DELETE /hq/commerce/ads/{ad}/image`, JPG/PNG/WebP ≤ 4 MB). Sponsored banners (`AdCard`) show their image (side-by-side on desktop for the homepage banner). Sponsorships already supported logos.
+- **Seed photos** (`resources/seed/images/`, WebP plus JPEG fallback served through `<picture>`; the sources were already small 516×387 JPEGs, ~42–47 KB each):
+  - `homecoming-sponsor-red-blazers` → the homepage Homecoming banner sponsored by **GCUOBA Class of 1976** ("Come home in December").
+  - `notice-class-of-83` → the "Congratulations to the Class of 1975" notice. The title is kept (the Class of 1975 is being congratulated); the attribution is now **GCUOBA Class of 1983 ('83)** and the text reads "…the GCUOBA Class of '83 congratulates the Class of 1975…".
+  - `SeedArt::bundledImage()` + `DemoData::SEED_IMAGES`; `Ad::card()` adds `image_fallback`.
+- **After deploying:** run `php artisan redstar:seed-covers` once. It now also applies these photos (and the Class of '83 attribution) to the existing demo banner/notice, along with the edition covers. It only touches `is_demo` rows.
+
 ## Tests
-- New: `tests/Feature/SeedCoversTest.php`, `tests/Feature/ContributionsTest.php`. Updated `Phase7Test` (pronouns no longer in the member payload).
+- New: `tests/Feature/SeedCoversTest.php` (covers, seed photos, Class of '83 attribution, command refresh, HQ image upload/remove), `tests/Feature/ContributionsTest.php`. Updated `Phase7Test` (pronouns no longer in the member payload).
 - Note: run `npm run build` before `php artisan test` (pages assert against the Vite manifest).

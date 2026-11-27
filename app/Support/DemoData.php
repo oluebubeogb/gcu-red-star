@@ -372,7 +372,8 @@ final class DemoData
             ]);
         }
 
-        $banner = SeedArt::logo('seed/ads/homecoming-banner.webp', 'Homecoming 2026');
+        $banner = SeedArt::bundledImage(self::SEED_IMAGES['banner']['image'], 'seed/ads/homecoming-banner')
+            ?? SeedArt::logo('seed/ads/homecoming-banner.webp', 'Homecoming 2026');
         Ad::create([
             'user_id' => $owner->id, 'slot_key' => 'homepage_banner', 'kind' => 'ad',
             'advertiser' => 'GCUOBA Class of 1976', 'email' => $owner->email,
@@ -384,15 +385,29 @@ final class DemoData
         ]);
         Ad::create([
             'user_id' => $owner->id, 'slot_key' => 'notice', 'kind' => 'congratulatory',
-            'advertiser' => 'Class of 1975', 'email' => $owner->email,
+            'advertiser' => self::SEED_IMAGES['notice']['advertiser'], 'email' => $owner->email,
             'title' => 'Congratulations to the Class of 1975',
-            'body' => 'With pride and affection, Old Boys congratulate the Class of 1975 on a memorable golden jubilee Homecoming, 12–14 December 2025.',
+            'body' => self::SEED_IMAGES['notice']['body'],
+            'image_path' => SeedArt::bundledImage(self::SEED_IMAGES['notice']['image'], 'seed/ads/notice-class-of-83'),
             'audience' => 'all', 'periods' => 1,
             'starts_on' => now()->subDays(20)->toDateString(), 'ends_on' => now()->addDays(20)->toDateString(),
             'amount_kobo' => 500000, 'status' => 'approved', 'paid_at' => now()->subDays(20),
             'is_demo' => true,
         ]);
     }
+
+    /**
+     * Bundled photos for seeded ads/notices, also applied to existing demo rows by redstar:seed-covers.
+     * banner: the Homecoming banner sponsored by GCUOBA Class of 1976. notice: congratulations to the Class of 1975, from the Class of '83.
+     */
+    public const SEED_IMAGES = [
+        'banner' => ['title' => 'Come home in December', 'image' => 'homecoming-sponsor-red-blazers', 'key' => 'seed/ads/homecoming-banner'],
+        'notice' => [
+            'title' => 'Congratulations to the Class of 1975', 'image' => 'notice-class-of-83', 'key' => 'seed/ads/notice-class-of-83',
+            'advertiser' => "GCUOBA Class of 1983 ('83)",
+            'body' => "With pride and affection, the GCUOBA Class of '83 congratulates the Class of 1975 on a memorable golden jubilee Homecoming, 12–14 December 2025.",
+        ],
+    ];
 
     /** slug => bundled cover art name, for redstar:seed-covers. */
     public static function coverArt(): array
@@ -477,7 +492,7 @@ final class DemoData
         foreach (Event::where('is_demo', true)->whereNotNull('cover_path')->pluck('cover_path') as $k) $keys[] = $k;
         foreach (Business::where('is_demo', true)->whereNotNull('logo_path')->pluck('logo_path') as $k) $keys[] = $k;
         foreach (Sponsorship::where('is_demo', true)->whereNotNull('logo_path')->pluck('logo_path') as $k) $keys[] = $k;
-        foreach (Ad::where('is_demo', true)->whereNotNull('image_path')->pluck('image_path') as $k) $keys[] = $k;
+        foreach (Ad::where('is_demo', true)->whereNotNull('image_path')->pluck('image_path') as $k) { $keys[] = $k; $keys[] = preg_replace('/\.webp$/', '-fallback.jpg', $k); }
         foreach (Submission::where('is_demo', true)->whereNotNull('photo_path')->pluck('photo_path') as $k) $keys[] = $k;
         return array_values(array_unique(array_filter($keys)));
     }

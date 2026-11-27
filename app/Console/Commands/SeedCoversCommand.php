@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Ad;
 use App\Models\Edition;
 use App\Support\DemoData;
 use App\Support\SeedArt;
@@ -15,7 +16,7 @@ class SeedCoversCommand extends Command
 {
     protected $signature = 'redstar:seed-covers';
 
-    protected $description = 'Apply the bundled cover art to existing seeded (demo) editions';
+    protected $description = 'Apply the bundled cover art and ad/notice photos to existing seeded (demo) records';
 
     public function handle(): int
     {
@@ -30,6 +31,23 @@ class SeedCoversCommand extends Command
             $n++;
         }
         $this->info("Updated {$n} cover(s).");
+
+        // Seeded Homecoming banner + Class of 1975 notice photos (and the notice's Class of '83 attribution).
+        $m = 0;
+        foreach (DemoData::SEED_IMAGES as $which => $spec) {
+            $ad = Ad::where('is_demo', true)->where('title', $spec['title'])->first();
+            if (! $ad) { $this->line("skip {$which} (not seeded)"); continue; }
+            $key = SeedArt::bundledImage($spec['image'], $spec['key']);
+            if (! $key) { $this->warn("skip {$which} (image {$spec['image']} missing)"); continue; }
+            $ad->forceFill(array_filter([
+                'image_path' => $key,
+                'advertiser' => $spec['advertiser'] ?? null,
+                'body' => $spec['body'] ?? null,
+            ]))->save();
+            $this->info("{$which} ← {$spec['image']}");
+            $m++;
+        }
+        $this->info("Updated {$m} ad/notice image(s).");
         return self::SUCCESS;
     }
 }

@@ -44,15 +44,21 @@ const year = new Date().getFullYear();
                     <Icon :name="open ? 'x' : 'menu'" class="!h-6 !w-6" />
                 </button>
             </div>
-            <div v-if="open" class="border-t border-brown-soft/30 bg-milk px-5 pb-5 lg:hidden">
-                <Link v-for="n in nav" :key="n.route" :href="route(n.route)" class="flex items-center gap-3 border-b border-brown-soft/20 py-3 text-base font-semibold last:border-0"><span class="icon-badge !h-9 !w-9 !rounded-xl"><Icon :name="n.icon" /></span>{{ n.label }}</Link>
-                <div class="mt-3 flex gap-3">
+            <div v-if="open" class="border-t border-brown-soft/30 bg-milk px-5 pb-6 pt-5 sm:px-8 lg:hidden">
+                <nav class="grid grid-cols-2 gap-3 min-[560px]:grid-cols-3 md:grid-cols-4" aria-label="Main">
+                    <Link v-for="n in nav" :key="n.route" :href="route(n.route)"
+                          :class="route().current(n.route) ? 'ring-star text-star' : 'ring-brown-soft/30'"
+                          class="card-lift flex flex-col items-start gap-3 rounded-2xl bg-card p-4 text-[15px] font-semibold shadow-soft ring-1">
+                        <span class="icon-badge !h-10 !w-10 !rounded-xl"><Icon :name="n.icon" class="!h-5 !w-5" /></span>{{ n.label }}
+                    </Link>
+                </nav>
+                <div class="mt-5 grid grid-cols-2 gap-3 sm:max-w-md">
                     <template v-if="page.props.auth.user">
-                        <Link :href="route('dashboard')" class="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-ink py-2.5 text-sm font-semibold text-milk"><Icon name="user" />My Red Star</Link>
+                        <Link :href="route('dashboard')" class="col-span-2 flex items-center justify-center gap-1.5 rounded-full bg-ink py-3 text-sm font-semibold text-milk"><Icon name="user" />My Red Star</Link>
                     </template>
                     <template v-else>
-                        <Link :href="route('login')" class="flex flex-1 items-center justify-center gap-1.5 rounded-full border border-ink/20 py-2.5 text-sm font-semibold"><Icon name="log-in" />Sign in</Link>
-                        <Link :href="route('register')" class="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-star py-2.5 text-sm font-semibold text-white"><Icon name="user-plus" />Join free</Link>
+                        <Link :href="route('login')" class="flex items-center justify-center gap-1.5 rounded-full border border-ink/20 py-3 text-sm font-semibold"><Icon name="log-in" />Sign in</Link>
+                        <Link :href="route('register')" class="flex items-center justify-center gap-1.5 rounded-full bg-star py-3 text-sm font-semibold text-white"><Icon name="user-plus" />Join free</Link>
                     </template>
                 </div>
             </div>

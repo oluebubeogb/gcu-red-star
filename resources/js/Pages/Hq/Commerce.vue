@@ -20,6 +20,8 @@ const reviewSponsor = (s, status, remove_logo = false) => router.put(route('hq.s
 
 const notes = reactive({});
 const reviewBusiness = (b, status) => router.put(route('hq.businesses.review', b.id), { status, review_note: notes['b' + b.id] || null }, opts);
+const adImage = (a, file) => file && router.post(route('hq.ads.image', a.id), { image: file }, { ...opts, forceFormData: true });
+const removeAdImage = (a) => router.delete(route('hq.ads.image.destroy', a.id), opts);
 const reviewAd = (a, status) => router.put(route('hq.ads.review', a.id), { status, review_note: notes['a' + a.id] || null }, opts);
 const slotEdits = reactive(Object.fromEntries(props.slots.map((s) => [s.id, { price_naira: k2n(s.price_kobo), period_days: s.period_days, active: s.active }])));
 const saveSlot = (s) => router.put(route('hq.slots.update', s.id), slotEdits[s.id], opts);
@@ -126,6 +128,14 @@ const input = 'rounded-lg border-brown-soft/60 text-sm';
                     <p class="text-xs text-ink/60">{{ a.kind }} · {{ a.slot_key }} · {{ a.advertiser }} ({{ a.email }}) · {{ a.audience }} · {{ a.starts_on }} → {{ a.ends_on }} · {{ naira(a.amount_kobo) }}</p>
                     <p v-if="a.body" class="mt-1 text-ink/75">{{ a.body }}</p>
                     <p v-if="a.link_url" class="text-xs text-ink/50">{{ a.link_url }}</p>
+                    <div class="mt-2 flex flex-wrap items-center gap-2 text-xs">
+                        <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 font-semibold ring-1 ring-brown-soft/40 hover:text-star">
+                            <Icon name="image" />{{ a.image ? 'Replace image' : 'Add image' }}
+                            <input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" @change="adImage(a, $event.target.files[0])" />
+                        </label>
+                        <button v-if="a.image" @click="removeAdImage(a)" class="inline-flex items-center gap-1 rounded-full px-3 py-1 font-semibold text-ink/60 ring-1 ring-brown-soft/40 hover:text-star"><Icon name="x" />Remove image</button>
+                        <span class="text-ink/50">Optional · JPG, PNG or WebP up to 4 MB</span>
+                    </div>
                     <p class="mt-1 text-xs">{{ a.impressions }} impressions · {{ a.clicks }} clicks · CTR {{ a.ctr }}%</p>
                     <div class="mt-2 flex flex-wrap gap-2"><input v-model="notes['a' + a.id]" placeholder="Note to advertiser (optional)" :class="input" class="flex-1" />
                         <button @click="reviewAd(a, 'approved')" class="rounded-full bg-star px-3 py-1 text-xs font-semibold text-white">Approve</button>

@@ -4,7 +4,7 @@ import Icon from '@/Components/Icon.vue';
 defineProps({ edition: Object });
 </script>
 <template>
-    <Link :href="route('editions.show', edition.slug)" class="card-lift group block">
+    <Link :href="route('editions.show', edition.slug)" class="card-lift group -m-2 block rounded-2xl p-2 transition-colors duration-300 hover:bg-card focus-visible:bg-card sm:-m-2.5 sm:p-2.5">
         <div class="relative aspect-[5/7] overflow-hidden rounded-xl bg-star/10 shadow-soft ring-1 ring-brown-soft/30 transition duration-300 group-hover:shadow-lift">
             <img v-if="edition.cover_url" :src="edition.cover_thumb_url || edition.cover_url"
                  :srcset="edition.cover_thumb_url && edition.cover_thumb_url !== edition.cover_url ? `${edition.cover_thumb_url} 480w, ${edition.cover_url} 1055w` : undefined"
@@ -15,7 +15,7 @@ defineProps({ edition: Object });
                 <span class="font-display text-2xl font-bold leading-tight">{{ edition.title }}</span>
             </div>
         </div>
-        <div class="mt-3">
+        <div class="mt-3 px-1.5 pb-1.5">
             <p class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs font-semibold uppercase tracking-wider text-brown">
                 <span class="inline-flex items-center gap-1"><Icon name="calendar" />{{ edition.year }}</span>
                 <span v-if="edition.issue" class="inline-flex items-center gap-1"><Icon name="tag" />{{ edition.issue }}</span>

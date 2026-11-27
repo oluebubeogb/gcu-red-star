@@ -67,6 +67,20 @@ final class SeedArt
         return $dir.'/cover.webp';
     }
 
+    /**
+     * Bundled seed photo (resources/seed/images/{name}.webp + .jpg fallback) → {key}.webp and {key}-fallback.jpg.
+     * Returns the WebP key, or null when the photo is not bundled.
+     */
+    public static function bundledImage(string $name, string $key): ?string
+    {
+        $base = resource_path('seed/images/'.$name);
+        if (! is_file($base.'.webp')) return null;
+        $storage = self::storage();
+        $storage->put($key.'.webp', (string) file_get_contents($base.'.webp'));
+        if (is_file($base.'.jpg')) $storage->put($key.'-fallback.jpg', (string) file_get_contents($base.'.jpg'));
+        return $key.'.webp';
+    }
+
     public static function page(string $key, string $title, string $body, int $page, int $year, ?string $kicker = null): array
     {
         $w = 800; $h = 1130;
