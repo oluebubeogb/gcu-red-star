@@ -21,7 +21,7 @@ const save = (m, field, value) => router.patch(route('hq.members.update', m.id),
             <select v-model="demo" @change="go" class="rounded-full border-brown-soft/60 text-sm"><option value="">All members</option><option value="hide">Hide seeded</option><option value="only">Seeded only</option></select>
             <button class="rounded-full bg-star px-4 text-sm font-semibold text-white">Search</button>
         </form>
-        <div class="overflow-x-auto rounded-2xl bg-white ring-1 ring-brown-soft/30">
+        <div class="overflow-x-auto rounded-2xl bg-card shadow-soft ring-1 ring-brown-soft/30">
             <table class="min-w-full text-sm">
                 <thead class="bg-milk text-left text-xs uppercase tracking-wider text-brown"><tr><th class="p-3">Member</th><th class="p-3">Category</th><th class="p-3">Role</th><th class="p-3">Verified</th></tr></thead>
                 <tbody>

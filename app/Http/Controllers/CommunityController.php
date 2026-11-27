@@ -6,6 +6,7 @@ use App\Models\Event;
 use App\Models\PageTag;
 use App\Models\User;
 use App\Support\Badges;
+use App\Support\Contributions;
 use App\Support\Homecoming;
 use App\Support\Roles;
 use Illuminate\Http\Request;
@@ -48,7 +49,7 @@ class CommunityController extends Controller
         $members = User::directory()->where('admission_year', $year)->orderBy('name')->get();
         return Inertia::render('Community/Set', [
             'year' => $year,
-            'members' => $members->map->card()->values(),
+            'members' => $this->memberCards($members),
             'tags' => $this->tagsFor($members->pluck('id')),
             'news' => $this->news(['set_year' => $year]),
             'isJubilee' => $year === Homecoming::upcomingSet(),
@@ -70,7 +71,7 @@ class CommunityController extends Controller
         $members = User::directory()->where('house', $house)->orderByDesc('admission_year')->orderBy('name')->get();
         return Inertia::render('Community/House', [
             'house' => $house,
-            'members' => $members->map->card()->values(),
+            'members' => $this->memberCards($members),
             'tags' => $this->tagsFor($members->pluck('id')),
             'news' => $this->news(['house' => $house]),
         ]);
@@ -82,9 +83,17 @@ class CommunityController extends Controller
         return Inertia::render('Community/Member', [
             'member' => $user->card() + ['graduation_year' => $user->graduation_year, 'house_slug' => $user->house ? Roles::houseSlug($user->house) : null],
             'contributions' => Badges::for($user),
+            'contributionGroups' => Contributions::for($user, $request->user()?->id === $user->id),
             'tags' => $this->tagRows(PageTag::visible()->with(['edition', 'user'])->where('user_id', $user->id)->latest()->limit(50)->get()),
             'isMe' => $request->user()?->id === $user->id,
         ]);
+    }
+
+    /** Member cards plus non-zero contribution counts (accepted pieces, people tagged). */
+    private function memberCards($members)
+    {
+        $counts = Contributions::countsFor($members->pluck('id'));
+        return $members->map(fn ($m) => $m->card() + ['contrib' => $counts[$m->id] ?? null])->values();
     }
 
     public function homecoming()

@@ -1,4 +1,5 @@
 <script setup>
+import Icon from '@/Components/Icon.vue';
 import { Link } from '@inertiajs/vue3';
 import SiteLayout from '@/Layouts/SiteLayout.vue';
 import MemberChip from '@/Components/MemberChip.vue';
@@ -9,7 +10,7 @@ defineProps({ house: String, members: Array, tags: Array, news: Array });
 <template>
     <SiteLayout :title="house">
         <section class="mx-auto max-w-5xl px-5 py-14">
-            <Link :href="route('houses.index')" class="text-xs font-semibold uppercase tracking-[0.2em] text-brown">← All houses</Link>
+            <Link :href="route('houses.index')" class="eyebrow hover:text-star"><Icon name="arrow-left" />All houses</Link>
             <h1 class="mt-2 font-display text-4xl font-extrabold">{{ house }}</h1>
             <div class="mt-10 grid gap-10 md:grid-cols-[1.3fr_1fr]">
                 <div>

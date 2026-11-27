@@ -1,4 +1,5 @@
 <script setup>
+import Icon from '@/Components/Icon.vue';
 import { reactive, ref } from 'vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
@@ -36,7 +37,7 @@ const input = 'rounded-lg border-brown-soft/60 text-sm';
     <Head title="HQ · Commerce" />
     <AuthenticatedLayout>
         <template #header>
-            <Link :href="route('hq.index')" class="text-xs font-semibold uppercase tracking-[0.2em] text-brown">← HQ</Link>
+            <Link :href="route('hq.index')" class="eyebrow hover:text-star"><Icon name="arrow-left" />HQ</Link>
             <div class="mt-2 flex flex-wrap items-center justify-between gap-3">
                 <h1 class="font-display text-4xl font-extrabold">Commerce</h1>
                 <div class="flex gap-2"><Link :href="route('hq.revenue')" class="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-milk">Revenue</Link>
@@ -55,7 +56,7 @@ const input = 'rounded-lg border-brown-soft/60 text-sm';
         </div>
 
         <section v-if="tab === 'sponsors'" class="mt-6 space-y-6">
-            <div class="rounded-2xl bg-white p-5 ring-1 ring-brown-soft/30">
+            <div class="rounded-2xl bg-card shadow-soft p-5 ring-1 ring-brown-soft/30">
                 <h2 class="font-display text-xl font-bold">Packages</h2>
                 <div v-for="p in packages" :key="p.id" class="mt-3 grid gap-2 border-t border-milk pt-3 md:grid-cols-[1fr_120px_110px_1.5fr_auto]">
                     <input v-model="pkgEdits[p.id].name" :class="input" />
@@ -74,7 +75,7 @@ const input = 'rounded-lg border-brown-soft/60 text-sm';
                     <button class="rounded-full bg-star px-4 py-1.5 text-sm font-semibold text-white">Add</button>
                 </form>
             </div>
-            <div class="rounded-2xl bg-white p-5 ring-1 ring-brown-soft/30">
+            <div class="rounded-2xl bg-card shadow-soft p-5 ring-1 ring-brown-soft/30">
                 <h2 class="font-display text-xl font-bold">Paid sponsors — approve name & logo</h2>
                 <p v-if="!sponsorships.length" class="mt-2 text-sm text-ink/60">No paid sponsorships yet.</p>
                 <div v-for="s in sponsorships" :key="s.id" class="mt-3 flex flex-wrap items-center gap-3 border-t border-milk pt-3 text-sm">
@@ -93,7 +94,7 @@ const input = 'rounded-lg border-brown-soft/60 text-sm';
         <section v-if="tab === 'directory'" class="mt-6 space-y-3">
             <form @submit.prevent="saveFeatured" class="flex items-center gap-2 text-sm">Featured listing price per month ₦ <input v-model="featured" type="number" :class="input" class="w-32" /><button class="rounded-full bg-ink px-3 py-1 text-xs font-semibold text-milk">Save</button></form>
             <p v-if="!businesses.length" class="text-sm text-ink/60">No listings yet.</p>
-            <div v-for="b in businesses" :key="b.id" class="rounded-2xl bg-white p-4 text-sm ring-1 ring-brown-soft/30">
+            <div v-for="b in businesses" :key="b.id" class="rounded-2xl bg-card shadow-soft p-4 text-sm ring-1 ring-brown-soft/30">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <span><b>{{ b.name }}</b> · {{ b.category }} · {{ b.state }} <span class="text-xs text-ink/60">by {{ b.owner?.name }}</span>
                         <span v-if="b.featured" class="ml-1 text-xs font-semibold text-star">featured → {{ b.featured_until }}</span></span>
@@ -108,7 +109,7 @@ const input = 'rounded-lg border-brown-soft/60 text-sm';
         </section>
 
         <section v-if="tab === 'ads'" class="mt-6 space-y-4">
-            <div class="rounded-2xl bg-white p-5 ring-1 ring-brown-soft/30">
+            <div class="rounded-2xl bg-card shadow-soft p-5 ring-1 ring-brown-soft/30">
                 <h2 class="font-display text-xl font-bold">Slots & prices</h2>
                 <div v-for="s in slots" :key="s.id" class="mt-2 flex flex-wrap items-center gap-2 text-sm">
                     <span class="w-56 font-semibold">{{ s.name }}</span> ₦<input v-model="slotEdits[s.id].price_naira" type="number" :class="input" class="w-28" />
@@ -118,7 +119,7 @@ const input = 'rounded-lg border-brown-soft/60 text-sm';
                 </div>
             </div>
             <p v-if="!ads.length" class="text-sm text-ink/60">No paid ads yet.</p>
-            <div v-for="a in ads" :key="a.id" class="grid gap-3 rounded-2xl bg-white p-4 text-sm ring-1 ring-brown-soft/30 md:grid-cols-[160px_1fr]">
+            <div v-for="a in ads" :key="a.id" class="grid gap-3 rounded-2xl bg-card shadow-soft p-4 text-sm ring-1 ring-brown-soft/30 md:grid-cols-[160px_1fr]">
                 <img v-if="a.image" :src="a.image" class="max-h-32 w-full rounded-lg object-cover" /><div v-else></div>
                 <div>
                     <div class="flex flex-wrap items-center justify-between gap-2"><b>{{ a.title }}</b><span class="rounded-full px-2 py-0.5 text-xs font-semibold" :class="badge(a.status)">{{ a.status }}</span></div>
@@ -134,7 +135,7 @@ const input = 'rounded-lg border-brown-soft/60 text-sm';
         </section>
 
         <section v-if="tab === 'print'" class="mt-6 space-y-6">
-            <div class="rounded-2xl bg-white p-5 ring-1 ring-brown-soft/30">
+            <div class="rounded-2xl bg-card shadow-soft p-5 ring-1 ring-brown-soft/30">
                 <h2 class="font-display text-xl font-bold">Orders</h2>
                 <p v-if="!orders.length" class="mt-2 text-sm text-ink/60">No paid orders yet.</p>
                 <div v-for="o in orders" :key="o.id" class="mt-3 border-t border-milk pt-3 text-sm">
@@ -147,7 +148,7 @@ const input = 'rounded-lg border-brown-soft/60 text-sm';
                     </div>
                 </div>
             </div>
-            <div class="rounded-2xl bg-white p-5 ring-1 ring-brown-soft/30">
+            <div class="rounded-2xl bg-card shadow-soft p-5 ring-1 ring-brown-soft/30">
                 <h2 class="font-display text-xl font-bold">Editions in print</h2>
                 <div v-for="e in printEditions" :key="e.id" class="mt-2 flex flex-wrap items-center gap-2 text-sm">
                     <span class="w-64 truncate">{{ e.title }}{{ e.year ? ` (${e.year})` : '' }}</span>

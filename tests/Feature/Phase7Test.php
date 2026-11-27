@@ -85,7 +85,7 @@ class Phase7Test extends TestCase
         $this->actingAs($member)->get('/editions/'.$pub->slug)
             ->assertInertia(fn (Assert $p) => $p->where('canDownload', true));
         $this->get('/members/'.$member->username)->assertOk()->assertInertia(fn (Assert $p) => $p
-            ->where('member.pronouns', 'he/him')
+            ->missing('member.pronouns')
             ->where('member.avatar', fn ($a) => is_string($a) && $a !== '')
             ->where('member.bio', fn ($b) => is_string($b) && $b !== ''));
     }

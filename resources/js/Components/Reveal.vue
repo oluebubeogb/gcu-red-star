@@ -1,5 +1,6 @@
 <script setup>
 import { onMounted, onUnmounted, ref } from 'vue';
+defineProps({ delay: { type: Number, default: 0 } });
 const root = ref(null);
 const shown = ref(false);
 let io;
@@ -16,7 +17,7 @@ onMounted(() => {
 onUnmounted(() => io?.disconnect());
 </script>
 <template>
-    <div ref="root" :class="shown ? 'is-revealed' : 'will-reveal'">
+    <div ref="root" :class="shown ? 'is-revealed' : 'will-reveal'" :style="delay ? { '--reveal-delay': `${delay}ms` } : undefined">
         <slot />
     </div>
 </template>

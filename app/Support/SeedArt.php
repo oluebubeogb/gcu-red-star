@@ -51,6 +51,22 @@ final class SeedArt
         return self::putImage($key, $im, 78);
     }
 
+    /**
+     * Bundled, pre-optimised magazine covers (resources/seed/covers/{art}.webp + -thumb.webp + -og.jpg).
+     * Writes {dir}/cover.webp (1055w), {dir}/cover-thumb.webp (480w) and {dir}/cover-og.jpg (800w, link previews).
+     * Returns the main cover key, or null when the art is not bundled (callers fall back to cover()).
+     */
+    public static function bundledCover(string $art, string $dir): ?string
+    {
+        $base = resource_path('seed/covers/'.$art);
+        if (! is_file($base.'.webp')) return null;
+        $storage = self::storage();
+        $storage->put($dir.'/cover.webp', (string) file_get_contents($base.'.webp'));
+        if (is_file($base.'-thumb.webp')) $storage->put($dir.'/cover-thumb.webp', (string) file_get_contents($base.'-thumb.webp'));
+        if (is_file($base.'-og.jpg')) $storage->put($dir.'/cover-og.jpg', (string) file_get_contents($base.'-og.jpg'));
+        return $dir.'/cover.webp';
+    }
+
     public static function page(string $key, string $title, string $body, int $page, int $year, ?string $kicker = null): array
     {
         $w = 800; $h = 1130;

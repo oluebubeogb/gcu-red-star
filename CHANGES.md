@@ -1,0 +1,57 @@
+# Changes: covers, immersive reader, typography, icons, palette, motion, members
+
+## 1. Magazine covers (seed editions)
+- Optimised the three supplied covers (~2 MB PNG each, 1055×1491) into `resources/seed/covers/`:
+  `{name}.webp` (1055w, ~120–150 KB), `{name}-thumb.webp` (480w, ~45 KB), `{name}-og.jpg` (800w JPEG for link previews). Portrait aspect kept.
+- Mapping (by seed slug, in `DemoData::editionBlueprints()` → `cover_art`):
+  | Seed edition | Cover art |
+  |---|---|
+  | Homecoming 2025 (`homecoming-2025`) | `homecoming-2025` (alumnus in red blazer) |
+  | Inter-House Sports 2024 (`inter-house-sports-2024`) | `inter-house-sports-2024` (runner at the tape) |
+  | Founders' Day 1976 (`founders-day-1976`) | `founders-day-2025` (closest match: the cover reads "Founder's Day 2025, Vol. 1 No. 1"; seed title/year left unchanged) |
+- `SeedArt::bundledCover()` writes `cover.webp`, `cover-thumb.webp` and `cover-og.jpg` into storage; falls back to the generated cover if art is missing.
+- `Edition::coverThumbUrl()` / `coverVariantKey()` (only checked for `seed/` keys, so uploads cost no extra storage calls).
+  Cards use the thumb with `srcset`; `/editions/{slug}/cover` (og:image) now prefers the JPEG variant; added `og:image:alt` + `twitter:image`.
+- Covers show on: home hero (latest edition, replaces "coming soon" card), edition cards (5:7 frame), edition detail, and as the first page of the reader.
+- New command `php artisan redstar:seed-covers` to apply the covers to already-seeded editions without re-seeding (touches `is_demo` rows only).
+
+## 2. Immersive reader (`resources/js/Components/ImmersiveReader.vue`)
+- "Start reading" (detail page), tapping the cover, the "Fullscreen" toolbar button or clicking a page opens it.
+- Fullscreen API (incl. webkit prefix); CSS fixed 100dvh overlay fallback for iPhone Safari. Site chrome hidden, body scroll locked, theme-color matched.
+- Cover is page 0, then pages. Prev/next buttons, side arrows (pointer devices), tap zones (left/right third), swipe, keyboard (←/→, PageUp/Down, Space, Home/End, Esc).
+- Page indicator, scrubber + thin progress line. Controls auto-hide after ~3 s and return on tap / mouse move. Exit button; leaving native fullscreen closes the reader.
+- Original pages or Text (Comfort Reading) mode; Aa settings: text size, Serif/Sans, light/sepia/dark (remembered per device). Safe-area insets respected; reduced motion honoured.
+
+## 3. Reading typography
+- `.reading` style: Literata, 18px mobile / 19px desktop (scalable), line-height 1.7, ~66ch measure, high-contrast ink, hyphenation, balanced headings. Used inline and in the reader.
+
+## 4. Sitewide fonts
+- UI/body: Plus Jakarta Sans (system-ui fallback stack); headings: same sans, heavy and tight.
+- Masthead ("The Red Star" wordmark/hero): Playfair Display. Reading: Literata. Served from Bunny Fonts (privacy-friendly Google Fonts mirror the project already used) with `display=swap` + preconnect.
+- Decorative serif body copy elsewhere switched to the sans for a social-app feel.
+
+## 5. Icons
+- `resources/js/Components/Icon.vue`: one self-hosted, inline SVG set (Lucide-style outline paths, ISC), em-sized, `aria-hidden` unless labelled. No new dependency.
+- Added to nav (desktop + mobile menu), header buttons, footer links, section eyebrows across pages, edition meta (date, volume, issue, pages, read time, access), buttons (download, bookmark, offline, print, share/fullscreen, tag), reader controls, member meta and contribution lists.
+- `InputLabel` picks an icon from the field id (email, password, name, username, house, years…) so every form gets label icons; `icon` prop overrides.
+
+## 6. Premium palette
+- One tonal palette from brand red/maroon/gold as CSS variables (`--rs-milk`, `--rs-card`, `--rs-tint`, `--rs-blush`, `--rs-gold-soft`, `--rs-shadow-soft/lift`) feeding Tailwind colours `milk`, `card`, `tint`, `blush`, `gold` and shadows `soft`, `lift`.
+- White cards → warm `bg-card shadow-soft` everywhere; tinted section backgrounds (`.section-tint/.section-blush/.section-gold`); `.eyebrow` and `.icon-badge` helpers.
+
+## 7. Motion
+- Scroll reveal (existing IntersectionObserver `Reveal`) now with staggered delays; card hover lifts with soft shadow and cover zoom; button micro-interactions (lift, arrow nudge); directional page-turn transitions in the reader; settings sheet fade. Transform/opacity only; all disabled under `prefers-reduced-motion`.
+
+## 8. Members: pronouns removed
+- Pronouns no longer shown after @username or anywhere in the UI, and no longer sent in member cards. The profile form field was removed from the UI.
+  The `users.pronouns` column, seed value and validation rule are untouched (no schema/data change).
+
+## 9. Members: contributions
+- `App\Support\Contributions` builds, from existing data only: accepted submissions by kind (articles, poems, photographs, letters, news), people tagged in the archive, editions published (uploaded_by), AI summaries reviewed/approved, credited sponsorships, and (owner only) submissions in review.
+- Member profile: "Contributions to The Red Star" with icon count chips and item lists linking to the edition/page (accepted pieces link to an archive search for their title, as submissions have no public page).
+- Any type with 0 is omitted; with no contributions at all the whole section is hidden. The old "0 accepted contributions" pill is gone; student badges kept.
+- Member lists (sets, houses, homecoming) show non-zero "published" / "tagged" counts on each member chip.
+
+## Tests
+- New: `tests/Feature/SeedCoversTest.php`, `tests/Feature/ContributionsTest.php`. Updated `Phase7Test` (pronouns no longer in the member payload).
+- Note: run `npm run build` before `php artisan test` (pages assert against the Vite manifest).

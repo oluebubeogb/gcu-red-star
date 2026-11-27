@@ -26,7 +26,7 @@ const badge = { pending: 'bg-pink-soft', approved: 'bg-green-100 text-green-800'
             <p class="mt-1 text-sm text-ink/60">Basic listings are free. Editors approve each listing (and every edit) before it appears in the <Link :href="route('directory')" class="font-semibold text-star">directory</Link>.</p>
         </template>
         <div class="space-y-3">
-            <div v-for="b in businesses" :key="b.id" class="rounded-2xl bg-white p-5 ring-1 ring-brown-soft/30">
+            <div v-for="b in businesses" :key="b.id" class="rounded-2xl bg-card shadow-soft p-5 ring-1 ring-brown-soft/30">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <span><b>{{ b.name }}</b> <span class="text-xs text-ink/60">· {{ b.category }} · {{ b.state }}</span></span>
                     <span class="rounded-full px-2 py-0.5 text-xs font-semibold" :class="badge[b.status]">{{ b.status }}</span>
@@ -43,7 +43,7 @@ const badge = { pending: 'bg-pink-soft', approved: 'bg-green-100 text-green-800'
                 </div>
             </div>
         </div>
-        <form @submit.prevent="save" class="mt-8 grid gap-4 rounded-2xl bg-white p-6 ring-1 ring-brown-soft/30 md:grid-cols-2">
+        <form @submit.prevent="save" class="mt-8 grid gap-4 rounded-2xl bg-card shadow-soft p-6 ring-1 ring-brown-soft/30 md:grid-cols-2">
             <h2 class="font-display text-xl font-bold md:col-span-2">{{ editing ? `Edit ${editing.name}` : 'Add a business' }}</h2>
             <div><label class="text-sm font-semibold">Business name</label><input v-model="form.name" :class="input" /><InputError :message="form.errors.name" /></div>
             <div><label class="text-sm font-semibold">Category</label><select v-model="form.category" :class="input"><option value="">Choose…</option><option v-for="c in categories" :key="c">{{ c }}</option></select><InputError :message="form.errors.category" /></div>

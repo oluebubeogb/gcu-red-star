@@ -1,4 +1,5 @@
 <script setup>
+import Icon from '@/Components/Icon.vue';
 import { computed } from 'vue';
 import { useForm, usePage } from '@inertiajs/vue3';
 import SiteLayout from '@/Layouts/SiteLayout.vue';
@@ -18,18 +19,18 @@ const input = 'mt-1 w-full rounded-lg border-brown-soft/60 focus:border-star foc
 <template>
     <SiteLayout title="Advertise & notices">
         <section class="mx-auto max-w-5xl px-5 py-14">
-            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-brown">Reach the GCU family</p>
+            <p class="eyebrow"><Icon name="megaphone" />Reach the GCU family</p>
             <h1 class="mt-2 font-display text-4xl font-extrabold">Advertise, congratulate or remember</h1>
-            <p class="mt-3 max-w-2xl font-serif text-ink/75">Place an ad on the site or in the monthly digest, or a congratulatory or obituary notice. The editors review every creative before it runs.</p>
+            <p class="mt-3 max-w-2xl text-ink/75">Place an ad on the site or in the monthly digest, or a congratulatory or obituary notice. The editors review every creative before it runs.</p>
             <div class="mt-8 grid gap-3 md:grid-cols-4">
-                <button v-for="s in slots" :key="s.key" type="button" @click="pick(s)" :class="form.slot_key === s.key ? 'ring-2 ring-star' : 'ring-1 ring-brown-soft/30'" class="rounded-2xl bg-white p-4 text-left">
+                <button v-for="s in slots" :key="s.key" type="button" @click="pick(s)" :class="form.slot_key === s.key ? 'ring-2 ring-star' : 'ring-1 ring-brown-soft/30'" class="rounded-2xl bg-card shadow-soft p-4 text-left">
                     <p class="font-semibold">{{ s.name }}</p>
                     <p class="mt-1 text-xl font-extrabold text-star">{{ naira(s.price_kobo) }}</p>
                     <p class="text-xs text-ink/50">per {{ s.period_days }} days<span v-if="s.size_hint"> · {{ s.size_hint }}</span></p>
                 </button>
             </div>
             <div v-if="!page.props.payments" class="mt-8 rounded-2xl bg-pink-soft p-5 text-sm">Online payment isn't available right now — please contact the editors.</div>
-            <form v-else-if="slot" @submit.prevent="submit" class="mt-8 grid gap-4 rounded-2xl bg-white p-6 ring-1 ring-brown-soft/30 md:grid-cols-2">
+            <form v-else-if="slot" @submit.prevent="submit" class="mt-8 grid gap-4 rounded-2xl bg-card shadow-soft p-6 ring-1 ring-brown-soft/30 md:grid-cols-2">
                 <div v-if="slot.kind === 'notice'"><label class="text-sm font-semibold">Notice type</label>
                     <select v-model="form.kind" :class="input"><option value="congratulatory">Congratulatory</option><option value="obituary">Obituary / in memoriam</option></select><InputError :message="form.errors.kind" /></div>
                 <div><label class="text-sm font-semibold">From (person or company)</label><input v-model="form.advertiser" :class="input" /><InputError :message="form.errors.advertiser" /></div>
@@ -52,7 +53,7 @@ const input = 'mt-1 w-full rounded-lg border-brown-soft/60 focus:border-star foc
             <div v-if="mine.length" class="mt-10">
                 <h2 class="font-display text-2xl font-bold">Your ads & notices</h2>
                 <ul class="mt-3 space-y-2 text-sm">
-                    <li v-for="a in mine" :key="a.id" class="flex flex-wrap justify-between gap-2 rounded-xl bg-white p-3 ring-1 ring-brown-soft/30">
+                    <li v-for="a in mine" :key="a.id" class="flex flex-wrap justify-between gap-2 rounded-xl bg-card shadow-soft p-3 ring-1 ring-brown-soft/30">
                         <span><b>{{ a.title }}</b> · {{ a.slot_key.replace('_', ' ') }} · {{ a.starts_on }} → {{ a.ends_on }}<span v-if="a.review_note" class="block text-xs text-star">{{ a.review_note }}</span></span>
                         <span class="text-xs text-ink/60">{{ a.status.replace('_', ' ') }} · {{ a.impressions }} views · {{ a.clicks }} clicks</span>
                     </li>

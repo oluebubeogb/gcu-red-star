@@ -1,4 +1,5 @@
 <script setup>
+import Icon from '@/Components/Icon.vue';
 import { computed } from 'vue';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
@@ -24,12 +25,12 @@ const input = 'mt-1 w-full rounded-lg border-brown-soft/60 focus:border-star foc
     <Head :title="e ? `Edit ${e.title}` : 'New edition'" />
     <AuthenticatedLayout>
         <template #header>
-            <Link :href="route('hq.editions.index')" class="text-xs font-semibold uppercase tracking-[0.2em] text-brown">← Editions</Link>
+            <Link :href="route('hq.editions.index')" class="eyebrow hover:text-star"><Icon name="arrow-left" />Editions</Link>
             <h1 class="mt-2 font-display text-4xl font-extrabold">{{ e ? e.title : 'New edition' }}</h1>
             <Link v-if="e" :href="route('hq.editions.ai', e.id)" class="mt-2 inline-block rounded-full bg-ink px-4 py-1.5 text-xs font-semibold text-milk">AI: summaries, OCR cleanup, audio →</Link>
         </template>
         <div class="grid gap-8 lg:grid-cols-[1.3fr_1fr]">
-            <form @submit.prevent="save" class="space-y-4 rounded-2xl bg-white p-6 ring-1 ring-brown-soft/30">
+            <form @submit.prevent="save" class="space-y-4 rounded-2xl bg-card shadow-soft p-6 ring-1 ring-brown-soft/30">
                 <div><label class="text-sm font-semibold">Title</label><input v-model="form.title" :class="input" /><InputError :message="form.errors.title" /></div>
                 <div class="grid grid-cols-3 gap-3">
                     <div><label class="text-sm font-semibold">Year</label><input v-model="form.year" type="number" :class="input" /><InputError :message="form.errors.year" /></div>
@@ -55,7 +56,7 @@ const input = 'mt-1 w-full rounded-lg border-brown-soft/60 focus:border-star foc
                 <button :disabled="form.processing" class="rounded-full bg-star px-6 py-2.5 text-sm font-bold text-white disabled:opacity-50">{{ e ? 'Save changes' : 'Create edition' }}</button>
             </form>
             <div v-if="e" class="space-y-4">
-                <div class="rounded-2xl bg-white p-6 ring-1 ring-brown-soft/30">
+                <div class="rounded-2xl bg-card shadow-soft p-6 ring-1 ring-brown-soft/30">
                     <h2 class="font-display text-xl font-bold">Status</h2>
                     <dl class="mt-3 grid grid-cols-2 gap-2 text-sm">
                         <dt class="text-ink/60">Editorial</dt><dd class="font-semibold capitalize">{{ e.status }}<span v-if="e.published_at" class="font-normal text-ink/60"> · {{ e.published_at }}</span></dd>

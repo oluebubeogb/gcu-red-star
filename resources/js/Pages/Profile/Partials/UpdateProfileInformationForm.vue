@@ -28,7 +28,6 @@ const form = useForm({
     digest_opt_in: user.digest_opt_in ?? false,
     notify_email: user.notify_email ?? true,
     bio: user.bio ?? '',
-    pronouns: user.pronouns ?? '',
 });
 </script>
 
@@ -114,11 +113,6 @@ const form = useForm({
                 <InputLabel for="bio" value="Short biography" />
                 <textarea id="bio" v-model="form.bio" rows="4" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-star focus:ring-star" placeholder="A few sentences about you, in the third person if you like." />
                 <InputError class="mt-2" :message="form.errors.bio" />
-            </div>
-            <div>
-                <InputLabel for="pronouns" value="Pronouns" />
-                <TextInput id="pronouns" type="text" class="mt-1 block w-full" v-model="form.pronouns" placeholder="he/him" />
-                <InputError class="mt-2" :message="form.errors.pronouns" />
             </div>
 
             <div class="space-y-2 text-sm text-ink/80">

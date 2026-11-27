@@ -1,4 +1,5 @@
 <script setup>
+import Icon from '@/Components/Icon.vue';
 import { Link } from '@inertiajs/vue3';
 import SiteLayout from '@/Layouts/SiteLayout.vue';
 import MemberChip from '@/Components/MemberChip.vue';
@@ -9,7 +10,7 @@ defineProps({ year: Number, members: Array, tags: Array, news: Array, isJubilee:
 <template>
     <SiteLayout :title="`Class of ${year}`">
         <section class="mx-auto max-w-5xl px-5 py-14">
-            <Link :href="route('sets.index')" class="text-xs font-semibold uppercase tracking-[0.2em] text-brown">← All sets</Link>
+            <Link :href="route('sets.index')" class="eyebrow hover:text-star"><Icon name="arrow-left" />All sets</Link>
             <h1 class="mt-2 font-display text-4xl font-extrabold">Class of {{ year }}</h1>
             <p class="mt-2 text-sm text-ink/60">Admitted {{ year }} · Golden jubilee at Homecoming {{ jubileeYear }}</p>
             <Link v-if="isJubilee" :href="route('homecoming')" class="mt-4 inline-block rounded-full bg-star px-5 py-2 text-sm font-bold text-white">This set's jubilee is next — Homecoming {{ jubileeYear }} →</Link>

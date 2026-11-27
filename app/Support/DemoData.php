@@ -193,7 +193,8 @@ final class DemoData
         $created = collect();
         foreach (self::editionBlueprints() as $spec) {
             $slug = $spec['slug'];
-            $cover = SeedArt::cover("seed/editions/{$slug}/cover.webp", $spec['title'], $spec['year'], 'The Red Star');
+            $cover = (isset($spec['cover_art']) ? SeedArt::bundledCover($spec['cover_art'], "seed/editions/{$slug}") : null)
+                ?? SeedArt::cover("seed/editions/{$slug}/cover.webp", $spec['title'], $spec['year'], 'The Red Star');
             $pdfPages = [];
             $edition = Edition::create([
                 'title' => $spec['title'],
@@ -393,12 +394,19 @@ final class DemoData
         ]);
     }
 
+    /** slug => bundled cover art name, for redstar:seed-covers. */
+    public static function coverArt(): array
+    {
+        return collect(self::editionBlueprints())->filter(fn ($s) => isset($s['cover_art']))->mapWithKeys(fn ($s) => [$s['slug'] => $s['cover_art']])->all();
+    }
+
     private static function editionBlueprints(): array
     {
         return [
             [
                 'title' => 'Homecoming 2025',
                 'slug' => 'homecoming-2025',
+                'cover_art' => 'homecoming-2025',
                 'year' => 2025,
                 'volume' => 'LXXX',
                 'issue' => 'Special',
@@ -418,6 +426,8 @@ final class DemoData
             [
                 'title' => "Founders' Day 1976",
                 'slug' => 'founders-day-1976',
+                // Closest bundled cover: "The Red Star Vol. 1 No. 1, Founder's Day 2025".
+                'cover_art' => 'founders-day-2025',
                 'year' => 1976,
                 'volume' => 'XXXII',
                 'issue' => "Founders' Day",
@@ -436,6 +446,7 @@ final class DemoData
             [
                 'title' => 'Inter-House Sports 2024',
                 'slug' => 'inter-house-sports-2024',
+                'cover_art' => 'inter-house-sports-2024',
                 'year' => 2024,
                 'volume' => 'LXXIX',
                 'issue' => 'Sports',
@@ -459,7 +470,7 @@ final class DemoData
         $keys = [];
         foreach (User::where('is_demo', true)->whereNotNull('avatar_path')->pluck('avatar_path') as $k) $keys[] = $k;
         foreach (Edition::where('is_demo', true)->get() as $e) {
-            if ($e->cover_path) $keys[] = $e->cover_path;
+            if ($e->cover_path) array_push($keys, $e->cover_path, ...array_values(Edition::coverVariantKeys($e->cover_path)));
             if ($e->pdf_path) $keys[] = $e->pdf_path;
             foreach ($e->pages()->whereNotNull('image_key')->pluck('image_key') as $k) $keys[] = $k;
         }

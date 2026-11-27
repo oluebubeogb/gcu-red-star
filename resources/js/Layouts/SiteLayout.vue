@@ -3,18 +3,19 @@ import { ref } from 'vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import Wordmark from '@/Components/Wordmark.vue';
 import StarMark from '@/Components/StarMark.vue';
+import Icon from '@/Components/Icon.vue';
 
 defineProps({ title: String });
 const page = usePage();
 const open = ref(false);
 const nav = [
-    { label: 'Editions', route: 'editions.index' },
-    { label: 'Search', route: 'search' },
-    ...(page.props.ai?.ask ? [{ label: 'Ask', route: 'ask' }] : []),
-    { label: 'Sets', route: 'sets.index' },
-    { label: 'Homecoming', route: 'homecoming' },
-    { label: 'Contribute', route: 'contribute' },
-    { label: 'About', route: 'about' },
+    { label: 'Editions', route: 'editions.index', icon: 'book-open' },
+    { label: 'Search', route: 'search', icon: 'search' },
+    ...(page.props.ai?.ask ? [{ label: 'Ask', route: 'ask', icon: 'sparkles' }] : []),
+    { label: 'Sets', route: 'sets.index', icon: 'users' },
+    { label: 'Homecoming', route: 'homecoming', icon: 'flag' },
+    { label: 'Contribute', route: 'contribute', icon: 'pen' },
+    { label: 'About', route: 'about', icon: 'info' },
 ];
 const year = new Date().getFullYear();
 </script>
@@ -25,37 +26,34 @@ const year = new Date().getFullYear();
         <header class="sticky top-0 z-40 border-b border-brown-soft/30 bg-milk/90 backdrop-blur">
             <div class="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
                 <Wordmark compact />
-                <nav class="hidden items-center gap-5 md:flex">
+                <nav class="hidden items-center gap-5 lg:flex">
                     <Link v-for="n in nav" :key="n.route" :href="route(n.route)"
                           :class="route().current(n.route) ? 'text-star' : 'text-ink/75 hover:text-star'"
-                          class="text-sm font-semibold transition">{{ n.label }}</Link>
+                          class="nav-link inline-flex items-center gap-1.5 text-sm font-semibold transition"><Icon :name="n.icon" class="opacity-70" />{{ n.label }}</Link>
                 </nav>
-                <div class="hidden items-center gap-3 md:flex">
+                <div class="hidden items-center gap-3 lg:flex">
                     <template v-if="page.props.auth.user">
-                        <Link v-if="page.props.auth.user.is_editor" :href="route('hq.index')" class="text-sm font-semibold text-brown hover:text-star">HQ</Link>
-                        <Link :href="route('dashboard')" class="btn-micro rounded-full bg-ink px-4 py-2 text-sm font-semibold text-milk hover:bg-star">My Red Star</Link>
+                        <Link v-if="page.props.auth.user.is_editor" :href="route('hq.index')" class="inline-flex items-center gap-1.5 text-sm font-semibold text-brown hover:text-star"><Icon name="dashboard" />HQ</Link>
+                        <Link :href="route('dashboard')" class="btn-micro inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-sm font-semibold text-milk hover:bg-star"><Icon name="user" />My Red Star</Link>
                     </template>
                     <template v-else>
-                        <Link :href="route('login')" class="text-sm font-semibold text-ink/75 hover:text-star">Sign in</Link>
-                        <Link :href="route('register')" class="btn-micro rounded-full bg-star px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-star-700">Join free</Link>
+                        <Link :href="route('login')" class="inline-flex items-center gap-1.5 text-sm font-semibold text-ink/75 hover:text-star"><Icon name="log-in" />Sign in</Link>
+                        <Link :href="route('register')" class="btn-micro inline-flex items-center gap-1.5 rounded-full bg-star px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-star-700"><Icon name="user-plus" />Join free</Link>
                     </template>
                 </div>
-                <button class="rounded-lg p-2 md:hidden" @click="open = !open" aria-label="Menu">
-                    <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path v-if="!open" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
-                        <path v-else stroke-linecap="round" d="M6 6l12 12M18 6L6 18" />
-                    </svg>
+                <button class="rounded-lg p-2 lg:hidden" @click="open = !open" aria-label="Menu">
+                    <Icon :name="open ? 'x' : 'menu'" class="!h-6 !w-6" />
                 </button>
             </div>
-            <div v-if="open" class="border-t border-brown-soft/30 bg-milk px-5 pb-5 md:hidden">
-                <Link v-for="n in nav" :key="n.route" :href="route(n.route)" class="block py-3 text-base font-semibold">{{ n.label }}</Link>
+            <div v-if="open" class="border-t border-brown-soft/30 bg-milk px-5 pb-5 lg:hidden">
+                <Link v-for="n in nav" :key="n.route" :href="route(n.route)" class="flex items-center gap-3 border-b border-brown-soft/20 py-3 text-base font-semibold last:border-0"><span class="icon-badge !h-9 !w-9 !rounded-xl"><Icon :name="n.icon" /></span>{{ n.label }}</Link>
                 <div class="mt-3 flex gap-3">
                     <template v-if="page.props.auth.user">
-                        <Link :href="route('dashboard')" class="flex-1 rounded-full bg-ink py-2.5 text-center text-sm font-semibold text-milk">My Red Star</Link>
+                        <Link :href="route('dashboard')" class="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-ink py-2.5 text-sm font-semibold text-milk"><Icon name="user" />My Red Star</Link>
                     </template>
                     <template v-else>
-                        <Link :href="route('login')" class="flex-1 rounded-full border border-ink/20 py-2.5 text-center text-sm font-semibold">Sign in</Link>
-                        <Link :href="route('register')" class="flex-1 rounded-full bg-star py-2.5 text-center text-sm font-semibold text-white">Join free</Link>
+                        <Link :href="route('login')" class="flex flex-1 items-center justify-center gap-1.5 rounded-full border border-ink/20 py-2.5 text-sm font-semibold"><Icon name="log-in" />Sign in</Link>
+                        <Link :href="route('register')" class="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-star py-2.5 text-sm font-semibold text-white"><Icon name="user-plus" />Join free</Link>
                     </template>
                 </div>
             </div>
@@ -73,25 +71,25 @@ const year = new Date().getFullYear();
             <div class="mx-auto grid max-w-6xl gap-10 px-5 py-14 md:grid-cols-[1.4fr_1fr_1fr]">
                 <div>
                     <Wordmark light />
-                    <p class="mt-5 max-w-sm font-serif text-milk/70">The voice of Government College Umuahia — a digital publication, searchable archive and community for students, teachers and old boys.</p>
+                    <p class="mt-5 max-w-sm text-milk/70">The voice of Government College Umuahia — a digital publication, searchable archive and community for students, teachers and old boys.</p>
                 </div>
                 <div>
-                    <h4 class="text-xs font-semibold uppercase tracking-[0.2em] text-pink">Read</h4>
+                    <h4 class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-pink"><Icon name="book-open" />Read</h4>
                     <ul class="mt-4 space-y-2 text-sm text-milk/80">
-                        <li><Link :href="route('editions.index')" class="hover:text-white">Editions</Link></li>
-                        <li><Link :href="route('archive')" class="hover:text-white">Archive</Link></li>
-                        <li><Link :href="route('houses.index')" class="hover:text-white">Houses</Link></li>
-                        <li><Link :href="route('directory')" class="hover:text-white">Alumni businesses</Link></li>
-                        <li><Link :href="route('sponsor.index')" class="hover:text-white">Sponsor</Link></li>
-                        <li><Link :href="route('advertise')" class="hover:text-white">Advertise & notices</Link></li>
+                        <li><Link :href="route('editions.index')" class="inline-flex items-center gap-2 hover:text-white"><Icon name="book-open" class="opacity-60" />Editions</Link></li>
+                        <li><Link :href="route('archive')" class="inline-flex items-center gap-2 hover:text-white"><Icon name="archive" class="opacity-60" />Archive</Link></li>
+                        <li><Link :href="route('houses.index')" class="inline-flex items-center gap-2 hover:text-white"><Icon name="shield" class="opacity-60" />Houses</Link></li>
+                        <li><Link :href="route('directory')" class="inline-flex items-center gap-2 hover:text-white"><Icon name="briefcase" class="opacity-60" />Alumni businesses</Link></li>
+                        <li><Link :href="route('sponsor.index')" class="inline-flex items-center gap-2 hover:text-white"><Icon name="heart" class="opacity-60" />Sponsor</Link></li>
+                        <li><Link :href="route('advertise')" class="inline-flex items-center gap-2 hover:text-white"><Icon name="megaphone" class="opacity-60" />Advertise & notices</Link></li>
                     </ul>
                 </div>
                 <div>
-                    <h4 class="text-xs font-semibold uppercase tracking-[0.2em] text-pink">Community</h4>
+                    <h4 class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-pink"><Icon name="users" />Community</h4>
                     <ul class="mt-4 space-y-2 text-sm text-milk/80">
-                        <li><Link :href="route('contribute')" class="hover:text-white">Contribute</Link></li>
-                        <li><Link :href="route('about')" class="hover:text-white">About</Link></li>
-                        <li><Link :href="route('register')" class="hover:text-white">Join free</Link></li>
+                        <li><Link :href="route('contribute')" class="inline-flex items-center gap-2 hover:text-white"><Icon name="pen" class="opacity-60" />Contribute</Link></li>
+                        <li><Link :href="route('about')" class="inline-flex items-center gap-2 hover:text-white"><Icon name="info" class="opacity-60" />About</Link></li>
+                        <li><Link :href="route('register')" class="inline-flex items-center gap-2 hover:text-white"><Icon name="user-plus" class="opacity-60" />Join free</Link></li>
                     </ul>
                 </div>
             </div>

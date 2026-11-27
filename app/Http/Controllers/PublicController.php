@@ -14,7 +14,7 @@ class PublicController extends Controller
         return [
             'id' => $e->id, 'title' => $e->title, 'slug' => $e->slug, 'year' => $e->year,
             'volume' => $e->volume, 'issue' => $e->issue, 'summary' => $e->summary,
-            'cover_url' => $e->coverUrl(), 'access' => $e->access,
+            'cover_url' => $e->coverUrl(), 'cover_thumb_url' => $e->coverThumbUrl(), 'access' => $e->access,
             'published_at' => optional($e->published_at)->toDateString(),
         ];
     }
@@ -85,6 +85,7 @@ class PublicController extends Controller
             'title' => $edition->title.' — The Red Star',
             'description' => $edition->summary ?: 'Read '.$edition->title.($edition->year ? " ({$edition->year})" : '').' from The Red Star, the magazine of Government College Umuahia.',
             'image' => $edition->cover_path ? route('editions.cover', $edition->slug) : null,
+            'image_alt' => $edition->cover_path ? 'Cover of '.$edition->title.' — The Red Star' : null,
             'url' => route('editions.show', $edition->slug),
             'type' => 'article',
         ]]);
@@ -119,7 +120,9 @@ class PublicController extends Controller
     public function cover(Edition $edition)
     {
         abort_unless($edition->isPublished() && $edition->cover_path, 404);
-        return redirect()->away(app(MagazineStorage::class)->url($edition->cover_path))->header('Cache-Control', 'public, max-age=3600');
+        // Prefer the JPEG preview variant when one exists (widest support in WhatsApp/Facebook link previews).
+        $key = $edition->coverVariantKey('og') ?? $edition->cover_path;
+        return redirect()->away(app(MagazineStorage::class)->url($key))->header('Cache-Control', 'public, max-age=3600');
     }
 
     public function search(Request $request)

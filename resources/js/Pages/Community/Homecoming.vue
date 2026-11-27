@@ -1,4 +1,5 @@
 <script setup>
+import Icon from '@/Components/Icon.vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import SiteLayout from '@/Layouts/SiteLayout.vue';
 import Countdown from '@/Components/Countdown.vue';
@@ -14,12 +15,12 @@ const fmt = (d) => new Date(d).toLocaleDateString('en-NG', { day: 'numeric', mon
             <div class="mx-auto max-w-5xl px-5 py-16">
                 <p class="text-xs font-semibold uppercase tracking-[0.2em] text-pink">GCUOBA Homecoming {{ year }} · Golden Jubilee</p>
                 <h1 class="mt-3 font-display text-5xl font-extrabold">Class of {{ set }}</h1>
-                <p class="mt-3 max-w-2xl font-serif text-lg text-milk/85">Every year the Old Boys Association welcomes home the set admitted fifty years earlier. In {{ year }} it is the turn of the boys admitted in {{ set }}.</p>
+                <p class="mt-3 max-w-2xl text-lg text-milk/85">Every year the Old Boys Association welcomes home the set admitted fifty years earlier. In {{ year }} it is the turn of the boys admitted in {{ set }}.</p>
                 <template v-if="event">
                     <p class="mt-6 font-semibold">{{ event.title }}</p>
                     <p v-if="event.starts_on" class="text-sm text-milk/80">{{ fmt(event.starts_on) }}<span v-if="event.ends_on && event.ends_on !== event.starts_on"> – {{ fmt(event.ends_on) }}</span><span v-if="event.venue"> · {{ event.venue }}</span></p>
                     <div v-if="event.starts_on" class="mt-5"><Countdown :date="event.starts_on" /></div>
-                    <p v-if="event.description" class="mt-5 max-w-2xl whitespace-pre-line font-serif text-milk/85">{{ event.description }}</p>
+                    <p v-if="event.description" class="mt-5 max-w-2xl whitespace-pre-line text-milk/85">{{ event.description }}</p>
                 </template>
                 <p v-else class="mt-6 text-sm text-milk/80">Dates and venue will be announced by the GCUOBA.</p>
                 <div class="mt-8 flex flex-wrap gap-3">
@@ -37,12 +38,12 @@ const fmt = (d) => new Date(d).toLocaleDateString('en-NG', { day: 'numeric', mon
             <h2 class="mt-14 font-display text-2xl font-bold">Past homecomings</h2>
             <p v-if="!past.length" class="mt-3 text-sm text-ink/60">No past homecomings recorded yet.</p>
             <div class="mt-4 grid gap-4 md:grid-cols-2">
-                <article v-for="e in past" :key="e.id" class="rounded-2xl bg-white p-5 ring-1 ring-brown-soft/30">
+                <article v-for="e in past" :key="e.id" class="rounded-2xl bg-card shadow-soft p-5 ring-1 ring-brown-soft/30">
                     <img v-if="e.cover_url" :src="e.cover_url" :alt="e.title" loading="lazy" class="mb-4 aspect-video w-full rounded-lg object-cover" />
-                    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-brown">Class of {{ e.set_year }}<span v-if="e.starts_on"> · {{ fmt(e.starts_on) }}</span></p>
+                    <p class="eyebrow"><Icon name="flag" />Class of {{ e.set_year }}<span v-if="e.starts_on"> · {{ fmt(e.starts_on) }}</span></p>
                     <h3 class="mt-1 font-display text-lg font-bold">{{ e.title }}</h3>
                     <p v-if="e.venue" class="text-sm text-ink/60">{{ e.venue }}</p>
-                    <p v-if="e.description" class="mt-2 font-serif text-sm text-ink/75">{{ e.description }}</p>
+                    <p v-if="e.description" class="mt-2 text-sm text-ink/75">{{ e.description }}</p>
                 </article>
             </div>
         </section>

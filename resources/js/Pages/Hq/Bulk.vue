@@ -1,4 +1,5 @@
 <script setup>
+import Icon from '@/Components/Icon.vue';
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import axios from 'axios';
@@ -38,12 +39,12 @@ const badge = { ready: 'bg-green-100 text-green-800', failed: 'bg-star text-whit
     <Head title="HQ · Bulk upload" />
     <AuthenticatedLayout>
         <template #header>
-            <Link :href="route('hq.editions.index')" class="text-xs font-semibold uppercase tracking-[0.2em] text-brown">← Editions</Link>
+            <Link :href="route('hq.editions.index')" class="eyebrow hover:text-star"><Icon name="arrow-left" />Editions</Link>
             <h1 class="mt-2 font-display text-4xl font-extrabold">Bulk upload (archive push)</h1>
             <p class="mt-1 text-sm text-ink/60">Each PDF becomes a <b>draft</b> edition queued for the PDF worker.</p>
         </template>
         <div class="grid gap-6 lg:grid-cols-2">
-            <div class="space-y-4 rounded-2xl bg-white p-5 ring-1 ring-brown-soft/30">
+            <div class="space-y-4 rounded-2xl bg-card shadow-soft p-5 ring-1 ring-brown-soft/30">
                 <h2 class="font-display text-xl font-bold">1. Details (optional CSV)</h2>
                 <p class="text-xs text-ink/60">Columns: <code>filename,title,date,volume,issue,members_only</code>. Rows are matched by file name; files without a row get a title from the file name and a year if one appears in it.</p>
                 <textarea v-model="opts.csv" rows="6" class="w-full rounded-lg border-brown-soft/60 font-mono text-xs"></textarea>
@@ -53,7 +54,7 @@ const badge = { ready: 'bg-green-100 text-green-800', failed: 'bg-star text-whit
                 </div>
             </div>
             <div class="space-y-4">
-                <div class="rounded-2xl bg-white p-5 ring-1 ring-brown-soft/30">
+                <div class="rounded-2xl bg-card shadow-soft p-5 ring-1 ring-brown-soft/30">
                     <h2 class="font-display text-xl font-bold">2a. Upload PDFs</h2>
                     <input type="file" multiple accept="application/pdf" @change="pick" class="mt-2 block text-sm" />
                     <ul v-if="queue.length" class="mt-3 max-h-60 space-y-1 overflow-auto text-xs">
@@ -62,7 +63,7 @@ const badge = { ready: 'bg-green-100 text-green-800', failed: 'bg-star text-whit
                     </ul>
                     <button :disabled="busy || !queue.length" @click="upload" class="mt-3 rounded-full bg-star px-5 py-2 text-sm font-semibold text-white disabled:opacity-50">{{ busy ? 'Uploading…' : `Upload ${queue.length} PDFs` }}</button>
                 </div>
-                <div class="rounded-2xl bg-white p-5 ring-1 ring-brown-soft/30">
+                <div class="rounded-2xl bg-card shadow-soft p-5 ring-1 ring-brown-soft/30">
                     <h2 class="font-display text-xl font-bold">2b. …or import a folder on the server</h2>
                     <p class="text-xs text-ink/60">Copy PDFs to <code>storage/app/magazines/imports/&lt;folder&gt;/</code> on the volume (e.g. with scp/rsync). Files are moved into place.</p>
                     <div v-if="folders.length" class="mt-2 flex gap-2">
@@ -73,7 +74,7 @@ const badge = { ready: 'bg-green-100 text-green-800', failed: 'bg-star text-whit
                 </div>
             </div>
         </div>
-        <div class="mt-8 rounded-2xl bg-white p-5 ring-1 ring-brown-soft/30">
+        <div class="mt-8 rounded-2xl bg-card shadow-soft p-5 ring-1 ring-brown-soft/30">
             <h2 class="font-display text-xl font-bold">Progress <span v-if="pending" class="text-sm font-normal text-ink/50">(refreshing every 10s)</span></h2>
             <div v-for="b in batches" :key="b" class="mt-4">
                 <div class="flex flex-wrap items-center justify-between gap-2 text-sm"><b>Batch {{ b }}</b>

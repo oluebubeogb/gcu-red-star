@@ -63,7 +63,7 @@ class User extends Authenticatable implements MustVerifyEmail
     /** Small public card (never email). */
     public function card(): array
     {
-        return $this->only(['id', 'name', 'username', 'category', 'admission_year', 'house', 'bio', 'pronouns'])
+        return $this->only(['id', 'name', 'username', 'category', 'admission_year', 'house', 'bio'])  // pronouns stay in the DB but are not shown (boys-only school)
             + [
                 'public' => (bool) $this->show_in_directory,
                 'avatar' => $this->avatar_path ? app(\App\Storage\MagazineStorage::class)->url($this->avatar_path) : null,

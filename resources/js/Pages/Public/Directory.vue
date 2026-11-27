@@ -1,4 +1,5 @@
 <script setup>
+import Icon from '@/Components/Icon.vue';
 import { reactive } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import SiteLayout from '@/Layouts/SiteLayout.vue';
@@ -14,7 +15,7 @@ const user = usePage().props.auth.user;
         <section class="mx-auto max-w-6xl px-5 py-14">
             <div class="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-brown">Umuahians in business</p>
+                    <p class="eyebrow"><Icon name="briefcase" />Umuahians in business</p>
                     <h1 class="mt-2 font-display text-4xl font-extrabold">Alumni business directory</h1>
                 </div>
                 <Link :href="user ? route('businesses.mine') : route('register')" class="rounded-full bg-star px-5 py-2 text-sm font-bold text-white">List your business — free</Link>
@@ -27,7 +28,7 @@ const user = usePage().props.auth.user;
             </form>
             <p v-if="!businesses.data.length" class="mt-10 text-sm text-ink/60">No businesses match yet.</p>
             <div class="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                <Reveal v-for="b in businesses.data" :key="b.id"><article :class="b.featured ? 'ring-2 ring-star' : 'ring-1 ring-brown-soft/30'" class="card-lift rounded-2xl bg-white p-5">
+                <Reveal v-for="b in businesses.data" :key="b.id"><article :class="b.featured ? 'ring-2 ring-star' : 'ring-1 ring-brown-soft/30'" class="card-lift rounded-2xl bg-card shadow-soft p-5">
                     <div class="flex items-start gap-3">
                         <img v-if="b.logo" :src="b.logo" :alt="b.name" class="h-14 w-14 rounded-lg object-contain ring-1 ring-brown-soft/30" />
                         <div class="min-w-0">

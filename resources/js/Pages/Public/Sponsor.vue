@@ -1,4 +1,5 @@
 <script setup>
+import Icon from '@/Components/Icon.vue';
 import { computed } from 'vue';
 import { useForm, usePage } from '@inertiajs/vue3';
 import SiteLayout from '@/Layouts/SiteLayout.vue';
@@ -17,12 +18,12 @@ const input = 'mt-1 w-full rounded-lg border-brown-soft/60 focus:border-star foc
 <template>
     <SiteLayout title="Sponsor The Red Star">
         <section class="mx-auto max-w-5xl px-5 py-14">
-            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-brown">Support the magazine</p>
+            <p class="eyebrow"><Icon name="heart" />Support the magazine</p>
             <h1 class="mt-2 font-display text-4xl font-extrabold">Sponsor an edition or the Homecoming</h1>
-            <p class="mt-3 max-w-2xl font-serif text-ink/75">Sets, houses, old boys and companies keep The Red Star in print and online. Sponsors are credited by name and logo once the editors approve them.</p>
+            <p class="mt-3 max-w-2xl text-ink/75">Sets, houses, old boys and companies keep The Red Star in print and online. Sponsors are credited by name and logo once the editors approve them.</p>
             <div class="mt-8 grid gap-4 md:grid-cols-3">
                 <button v-for="p in packages" :key="p.id" @click="form.package_id = p.id" type="button"
-                        :class="form.package_id === p.id ? 'ring-2 ring-star' : 'ring-1 ring-brown-soft/30'" class="rounded-2xl bg-white p-5 text-left">
+                        :class="form.package_id === p.id ? 'ring-2 ring-star' : 'ring-1 ring-brown-soft/30'" class="rounded-2xl bg-card shadow-soft p-5 text-left">
                     <p class="font-display text-xl font-bold">{{ p.name }}</p>
                     <p class="mt-1 text-2xl font-extrabold text-star">{{ naira(p.price_kobo) }}</p>
                     <p class="text-xs uppercase text-ink/50">{{ p.target === 'any' ? 'Edition or homecoming' : p.target }}</p>
@@ -31,7 +32,7 @@ const input = 'mt-1 w-full rounded-lg border-brown-soft/60 focus:border-star foc
                 <p v-if="!packages.length" class="text-sm text-ink/60">Sponsorship packages will be announced soon.</p>
             </div>
             <div v-if="!page.props.payments && packages.length" class="mt-8 rounded-2xl bg-pink-soft p-5 text-sm">Online payment isn't available right now — please contact the editors to sponsor.</div>
-            <form v-else-if="packages.length" @submit.prevent="submit" class="mt-8 grid gap-4 rounded-2xl bg-white p-6 ring-1 ring-brown-soft/30 md:grid-cols-2">
+            <form v-else-if="packages.length" @submit.prevent="submit" class="mt-8 grid gap-4 rounded-2xl bg-card shadow-soft p-6 ring-1 ring-brown-soft/30 md:grid-cols-2">
                 <div><label class="text-sm font-semibold">Sponsor as</label>
                     <select v-model="form.sponsor_type" :class="input"><option value="individual">Individual</option><option value="set">A set (year of admission)</option><option value="house">A house</option><option value="company">A company</option></select></div>
                 <div><label class="text-sm font-semibold">Name to credit</label><input v-model="form.sponsor_name" :class="input" /><InputError :message="form.errors.sponsor_name" /></div>

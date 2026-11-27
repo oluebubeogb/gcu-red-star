@@ -5,6 +5,8 @@ import SiteLayout from '@/Layouts/SiteLayout.vue';
 import WhatsAppShare from '@/Components/WhatsAppShare.vue';
 import SponsorCredits from '@/Components/SponsorCredits.vue';
 import AdCard from '@/Components/AdCard.vue';
+import ImmersiveReader from '@/Components/ImmersiveReader.vue';
+import Icon from '@/Components/Icon.vue';
 import { naira } from '@/money';
 import { isSaved, offlineSupported, removeEdition, saveEdition } from '@/offline';
 const props = defineProps({
@@ -21,7 +23,26 @@ const currentBlocks = computed(() => props.blocks?.[page.value] || []);
 const bookmark = computed(() => props.bookmarks.find((b) => b.page_number === page.value));
 const imageReady = ref(false);
 
+// Immersive (fullscreen) reader
+const immersive = ref(false);
+const immersiveFromCover = ref(false);
+const openReader = (fromCover = false) => {
+    if (!props.canRead || !total.value) return;
+    immersiveFromCover.value = fromCover && !!props.edition.cover_url;
+    if (fromCover) page.value = 1;
+    immersive.value = true;
+};
+const closeReader = () => {
+    immersive.value = false;
+    requestAnimationFrame(() => document.getElementById('reader')?.scrollIntoView({ block: 'start' }));
+};
+
 const go = (n) => { page.value = Math.min(Math.max(1, n), total.value); };
+// Rough read time from the Comfort Reading text (~220 words a minute).
+const readMinutes = computed(() => {
+    const words = Object.values(props.blocks || {}).flat().reduce((n, b) => n + String(b.text || '').split(/\s+/).filter(Boolean).length, 0);
+    return words ? Math.max(1, Math.round(words / 220)) : 0;
+});
 const pageShareUrl = computed(() => `${props.shareUrl}?page=${page.value}`);
 
 // Slow connections: warm the next/previous page image in the background only.
@@ -41,10 +62,11 @@ watch(page, (n) => {
     imageReady.value = false;
     const url = new URL(window.location.href); url.searchParams.set('page', n);
     window.history.replaceState(window.history.state, '', url);
-    window.scrollTo({ top: document.getElementById('reader')?.offsetTop - 80 || 0, behavior: 'smooth' });
+    if (!immersive.value) window.scrollTo({ top: document.getElementById('reader')?.offsetTop - 80 || 0, behavior: 'smooth' });
     prefetch(n + 1);
 });
 const onKey = (e) => {
+    if (immersive.value) return; // the immersive reader handles its own keys
     if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
     if (e.key === 'ArrowRight') go(page.value + 1);
     if (e.key === 'ArrowLeft') go(page.value - 1);
@@ -81,32 +103,47 @@ const toggleBookmark = () => bookmark.value
 <template>
     <SiteLayout :title="edition.title">
         <section class="mx-auto grid max-w-5xl gap-10 px-5 pt-14 md:grid-cols-[220px_1fr]">
-            <div class="aspect-[3/4] overflow-hidden rounded-xl bg-star shadow-xl">
-                <img v-if="edition.cover_url" :src="edition.cover_url" :alt="edition.title" fetchpriority="high" decoding="async" class="h-full w-full object-cover" />
-            </div>
+            <component :is="canRead && total ? 'button' : 'div'" type="button" @click="canRead && total && openReader(true)"
+                       class="group relative mx-auto block aspect-[5/7] w-56 overflow-hidden rounded-xl bg-star shadow-xl md:w-full"
+                       :aria-label="canRead && total ? `Read ${edition.title} fullscreen` : undefined">
+                <img v-if="edition.cover_url" :src="edition.cover_url" :alt="`Cover of ${edition.title}`" fetchpriority="high" decoding="async" class="h-full w-full object-cover object-top transition duration-300 group-hover:scale-[1.02]" />
+                <span v-if="canRead && total" class="absolute inset-x-3 bottom-3 rounded-full bg-black/55 px-3 py-2 text-center text-xs font-bold text-white opacity-100 backdrop-blur transition md:opacity-0 md:group-hover:opacity-100">Tap to read</span>
+            </component>
             <div>
-                <p class="text-xs font-semibold uppercase tracking-[0.2em] text-brown">{{ edition.year }} <span v-if="edition.volume">· Vol. {{ edition.volume }}</span> <span v-if="edition.issue">· Issue {{ edition.issue }}</span><span v-if="edition.page_count"> · {{ edition.page_count }} pages</span></p>
+                <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold uppercase tracking-[0.14em] text-brown">
+                    <span class="inline-flex items-center gap-1"><Icon name="calendar" />{{ edition.year }}</span>
+                    <span v-if="edition.volume" class="inline-flex items-center gap-1"><Icon name="layers" />Vol. {{ edition.volume }}</span>
+                    <span v-if="edition.issue" class="inline-flex items-center gap-1"><Icon name="tag" />{{ edition.issue }}</span>
+                    <span v-if="edition.page_count" class="inline-flex items-center gap-1"><Icon name="pages" />{{ edition.page_count }} pages</span>
+                    <span v-if="readMinutes" class="inline-flex items-center gap-1"><Icon name="clock" />{{ readMinutes }} min read</span>
+                    <span class="inline-flex items-center gap-1"><Icon :name="edition.access === 'members' ? 'lock' : 'globe'" />{{ edition.access === 'members' ? 'Members' : 'Free to read' }}</span>
+                </p>
                 <h1 class="mt-2 font-display text-4xl font-extrabold">{{ edition.title }}</h1>
                 <p v-if="edition.summary" class="mt-4 font-serif text-lg text-ink/75">{{ edition.summary }}</p>
-                <div v-if="!canRead" class="mt-8 rounded-2xl bg-white p-6 ring-1 ring-brown-soft/30">
-                    <p class="font-semibold">This edition is for Red Star members</p>
+                <div v-if="!canRead" class="mt-8 rounded-2xl bg-card shadow-soft p-6 ring-1 ring-brown-soft/30">
+                    <p class="flex items-center gap-2 font-semibold"><Icon name="lock" class="text-star" />This edition is for Red Star members</p>
                     <p class="mt-1 text-sm text-ink/70">Membership is free for students, teachers, old boys and friends of GCU. Verify your email to start reading.</p>
-                    <Link v-if="!user" :href="route('register')" class="mt-4 inline-block rounded-full bg-star px-5 py-2.5 text-sm font-semibold text-white">Join free to read</Link>
-                    <Link v-else :href="route('verification.notice')" class="mt-4 inline-block rounded-full bg-star px-5 py-2.5 text-sm font-semibold text-white">Verify your email</Link>
+                    <Link v-if="!user" :href="route('register')" class="btn-micro mt-4 inline-flex items-center gap-2 rounded-full bg-star px-5 py-2.5 text-sm font-semibold text-white"><Icon name="user-plus" />Join free to read</Link>
+                    <Link v-else :href="route('verification.notice')" class="btn-micro mt-4 inline-flex items-center gap-2 rounded-full bg-star px-5 py-2.5 text-sm font-semibold text-white"><Icon name="mail" />Verify your email</Link>
                 </div>
+                <button v-if="canRead && total" type="button" @click="openReader(true)" class="btn-micro mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-star px-6 py-3.5 text-base font-bold text-white shadow-lg shadow-star/20 hover:bg-star-700 sm:w-auto">
+                    <Icon name="book-open" class="!h-5 !w-5" />
+                    Start reading
+                    <Icon name="maximize" class="icon-nudge opacity-80" />
+                </button>
                 <div class="mt-6 flex flex-wrap gap-2">
                     <WhatsAppShare :title="edition.title" :url="shareUrl" />
-                    <button v-if="canOffline" @click="toggleOffline" :disabled="saving > 0" class="rounded-full px-5 py-2 text-sm font-semibold ring-1 ring-brown-soft/60 disabled:opacity-60">
-                        {{ saving ? `Saving… ${saving}%` : saved ? '✓ Saved offline · remove' : 'Save for offline' }}
+                    <button v-if="canOffline" @click="toggleOffline" :disabled="saving > 0" class="btn-micro inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-semibold ring-1 ring-brown-soft/60 disabled:opacity-60">
+                        <Icon :name="saved ? 'check' : 'offline'" />{{ saving ? `Saving… ${saving}%` : saved ? '✓ Saved offline · remove' : 'Save for offline' }}
                     </button>
                 </div>
                 <div v-if="canRead" class="mt-3 flex flex-wrap gap-2">
-                    <a v-if="canDownload" :href="route('editions.download', edition.slug)" target="_blank" class="rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-milk">Download PDF</a>
-                    <Link v-else-if="!user" :href="route('login')" class="rounded-full px-5 py-2.5 text-sm font-semibold ring-1 ring-brown-soft/60">Sign in to download or bookmark</Link>
+                    <a v-if="canDownload" :href="route('editions.download', edition.slug)" target="_blank" class="btn-micro inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-milk"><Icon name="download" />Download PDF</a>
+                    <Link v-else-if="!user" :href="route('login')" class="btn-micro inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold ring-1 ring-brown-soft/60"><Icon name="log-in" />Sign in to download or bookmark</Link>
                 </div>
                 <div v-if="print && usePage().props.payments" class="mt-3">
-                    <Link :href="route('print.create', edition.slug)" class="inline-block rounded-full bg-brown px-5 py-2.5 text-sm font-semibold text-white">
-                        {{ print.stock ? `Order a printed copy · ${naira(print.price_kobo)}` : 'Printed copies sold out' }}</Link>
+                    <Link :href="route('print.create', edition.slug)" class="btn-micro inline-flex items-center gap-2 rounded-full bg-brown px-5 py-2.5 text-sm font-semibold text-white">
+                        <Icon name="printer" />{{ print.stock ? `Order a printed copy · ${naira(print.price_kobo)}` : 'Printed copies sold out' }}</Link>
                 </div>
             </div>
         </section>
@@ -117,8 +154,8 @@ const toggleBookmark = () => bookmark.value
         </section>
 
         <section v-if="summary" class="mx-auto mt-10 max-w-5xl px-5">
-            <div class="rounded-2xl bg-white p-6 ring-1 ring-brown-soft/30">
-                <p class="text-xs font-semibold uppercase tracking-[0.2em] text-brown">In this edition <span class="normal-case tracking-normal text-ink/40">· AI summary, reviewed by the editors</span></p>
+            <div class="rounded-2xl bg-card shadow-soft p-6 ring-1 ring-brown-soft/30">
+                <p class="eyebrow"><Icon name="sparkles" />In this edition <span class="normal-case tracking-normal text-ink/40">· AI summary, reviewed by the editors</span></p>
                 <p v-if="summary.overall" class="mt-2 font-serif text-lg text-ink/85">{{ summary.overall }}</p>
                 <div v-for="(label, k) in entityLabels" :key="k">
                     <div v-if="summary.entities?.[k]?.length" class="mt-3 flex flex-wrap items-center gap-1.5">
@@ -132,26 +169,27 @@ const toggleBookmark = () => bookmark.value
         <section v-if="canRead && total" id="reader" class="mx-auto mt-10 max-w-5xl px-5">
             <div class="sticky top-[57px] z-30 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white/95 p-3 ring-1 ring-brown-soft/30 backdrop-blur">
                 <div class="flex rounded-full bg-milk p-1 text-sm font-semibold">
-                    <button @click="mode = 'pages'" :class="mode === 'pages' ? 'bg-star text-white' : 'text-ink/70'" class="rounded-full px-4 py-1.5">Original pages</button>
-                    <button @click="mode = 'comfort'" :class="mode === 'comfort' ? 'bg-star text-white' : 'text-ink/70'" class="rounded-full px-4 py-1.5">Comfort Reading</button>
+                    <button @click="mode = 'pages'" :class="mode === 'pages' ? 'bg-star text-white' : 'text-ink/70'" class="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5"><Icon name="image" />Original pages</button>
+                    <button @click="mode = 'comfort'" :class="mode === 'comfort' ? 'bg-star text-white' : 'text-ink/70'" class="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5"><Icon name="text" />Comfort Reading</button>
                 </div>
                 <div class="flex items-center gap-2 text-sm">
-                    <button @click="go(page - 1)" :disabled="page <= 1" class="rounded-full px-3 py-1.5 font-semibold ring-1 ring-brown-soft/60 disabled:opacity-40" aria-label="Previous page">←</button>
+                    <button @click="go(page - 1)" :disabled="page <= 1" class="rounded-full px-3 py-1.5 font-semibold ring-1 ring-brown-soft/60 disabled:opacity-40" aria-label="Previous page"><Icon name="chevron-left" /></button>
                     <select :value="page" @change="go(+$event.target.value)" class="rounded-full border-brown-soft/60 py-1 text-sm">
                         <option v-for="p in pages" :key="p.n" :value="p.n">Page {{ p.n }}</option>
                     </select>
                     <span class="text-ink/60">of {{ total }}</span>
-                    <button @click="go(page + 1)" :disabled="page >= total" class="rounded-full px-3 py-1.5 font-semibold ring-1 ring-brown-soft/60 disabled:opacity-40" aria-label="Next page">→</button>
+                    <button @click="go(page + 1)" :disabled="page >= total" class="rounded-full px-3 py-1.5 font-semibold ring-1 ring-brown-soft/60 disabled:opacity-40" aria-label="Next page"><Icon name="chevron-right" /></button>
+                    <button type="button" @click="openReader(false)" class="btn-micro inline-flex items-center gap-1.5 rounded-full bg-ink px-3 py-1.5 font-semibold text-milk hover:bg-star" title="Read fullscreen"><Icon name="maximize" />Fullscreen</button>
                     <WhatsAppShare compact :title="`${edition.title} — page ${page}`" :url="pageShareUrl" />
-                    <button v-if="canDownload" @click="toggleBookmark" :class="bookmark ? 'bg-pink-soft text-star-800' : 'ring-1 ring-brown-soft/60'" class="rounded-full px-3 py-1.5 font-semibold">
-                        {{ bookmark ? '★ Bookmarked' : '☆ Bookmark page' }}
+                    <button v-if="canDownload" @click="toggleBookmark" :class="bookmark ? 'bg-pink-soft text-star-800' : 'ring-1 ring-brown-soft/60'" class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-semibold">
+                        <Icon name="bookmark" :class="bookmark ? 'fill-current' : ''" />{{ bookmark ? 'Bookmarked' : 'Bookmark page' }}
                     </button>
                 </div>
             </div>
 
             <div v-if="pageAudio || pageSummary" class="mx-auto mt-4 max-w-2xl space-y-2">
-                <div v-if="pageAudio" class="flex items-center gap-3 rounded-2xl bg-white p-3 ring-1 ring-brown-soft/30">
-                    <span class="text-xs font-semibold text-brown">Listen to page {{ page }}</span>
+                <div v-if="pageAudio" class="flex items-center gap-3 rounded-2xl bg-card shadow-soft p-3 ring-1 ring-brown-soft/30">
+                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-brown"><Icon name="headphones" />Listen to page {{ page }}</span>
                     <audio :key="page" :src="pageAudio" controls preload="none" class="h-9 flex-1"></audio>
                 </div>
                 <p v-if="pageSummary" class="rounded-2xl bg-milk px-4 py-2 text-sm text-ink/75 ring-1 ring-brown-soft/30"><b>Pages {{ pageSummary.from }}–{{ pageSummary.to }}:</b> {{ pageSummary.summary }}</p>
@@ -162,22 +200,25 @@ const toggleBookmark = () => bookmark.value
                     <Transition name="page-turn" mode="out-in">
                         <img :key="page" :src="current.image_url" :alt="`${edition.title}, page ${page}`"
                              :width="current.width" :height="current.height" loading="lazy" decoding="async"
-                             class="h-auto max-w-full rounded-lg bg-white shadow-xl ring-1 ring-brown-soft/30"
+                             class="h-auto max-w-full cursor-zoom-in rounded-lg bg-white shadow-xl ring-1 ring-brown-soft/30"
+                             @click="openReader(false)"
                              @load="imageReady = true" @error="imageReady = true" />
                     </Transition>
                 </div>
-                <p v-else class="rounded-2xl bg-white p-6 text-sm text-ink/60 ring-1 ring-brown-soft/30">No preview for this page.</p>
+                <p v-else class="rounded-2xl bg-card shadow-soft p-6 text-sm text-ink/60 ring-1 ring-brown-soft/30">No preview for this page.</p>
             </div>
-            <article v-else class="mx-auto mt-6 max-w-2xl rounded-2xl bg-white px-6 py-8 ring-1 ring-brown-soft/30 md:px-10">
-                <p class="text-xs font-semibold uppercase tracking-[0.2em] text-brown">Page {{ page }}</p>
-                <template v-for="(b, i) in currentBlocks" :key="i">
-                    <h2 v-if="b.type === 'heading'" class="mt-6 font-display text-2xl font-bold leading-snug">{{ b.text }}</h2>
-                    <p v-else class="mt-4 whitespace-pre-line font-serif text-lg leading-relaxed text-ink/85">{{ b.text }}</p>
-                </template>
-                <p v-if="!currentBlocks.length" class="mt-4 text-sm text-ink/60">No text on this page — switch to Original pages to see it.</p>
+            <article v-else class="mx-auto mt-6 max-w-3xl rounded-2xl bg-card shadow-soft px-5 py-8 ring-1 ring-brown-soft/30 sm:px-8 md:px-12 md:py-10">
+                <div class="reading">
+                    <p class="reading-kicker">Page {{ page }}</p>
+                    <template v-for="(b, i) in currentBlocks" :key="i">
+                        <h2 v-if="b.type === 'heading'">{{ b.text }}</h2>
+                        <p v-else>{{ b.text }}</p>
+                    </template>
+                    <p v-if="!currentBlocks.length" class="text-sm text-ink/60">No text on this page — switch to Original pages to see it.</p>
+                </div>
             </article>
-            <div class="mx-auto mt-6 max-w-2xl rounded-2xl bg-white p-5 ring-1 ring-brown-soft/30">
-                <h3 class="font-display text-lg font-bold">People on page {{ page }}</h3>
+            <div class="mx-auto mt-6 max-w-2xl rounded-2xl bg-card shadow-soft p-5 ring-1 ring-brown-soft/30">
+                <h3 class="flex items-center gap-2 font-display text-lg font-bold"><Icon name="users" class="text-star" />People on page {{ page }}</h3>
                 <p v-if="!pageTags.length" class="mt-1 text-sm text-ink/60">Nobody tagged yet. Recognise someone? Tag them.</p>
                 <div class="mt-3 flex flex-wrap gap-2">
                     <span v-for="t in pageTags" :key="t.id" class="inline-flex items-center gap-2 rounded-full bg-milk px-3 py-1 text-sm ring-1 ring-brown-soft/40" :title="t.note || ''">
@@ -196,18 +237,24 @@ const toggleBookmark = () => bookmark.value
                     <input v-model="tagForm.note" placeholder="Note (optional), e.g. back row, second from left" class="w-full rounded-full border-brown-soft/60 py-1 text-sm" />
                     <p v-if="tagForm.errors.username || tagForm.errors.name || tagForm.errors.page_number" class="text-xs text-red-700">{{ tagForm.errors.username || tagForm.errors.name || tagForm.errors.page_number }}</p>
                     <div class="flex gap-2">
-                        <button :disabled="tagForm.processing" class="rounded-full bg-star px-4 py-1.5 font-semibold text-white">Tag</button>
-                        <button type="button" @click="addTag(true)" :disabled="tagForm.processing" class="rounded-full px-4 py-1.5 font-semibold ring-1 ring-brown-soft/60">That's me</button>
+                        <button :disabled="tagForm.processing" class="btn-micro inline-flex items-center gap-1.5 rounded-full bg-star px-4 py-1.5 font-semibold text-white"><Icon name="tag" />Tag</button>
+                        <button type="button" @click="addTag(true)" :disabled="tagForm.processing" class="btn-micro inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 font-semibold ring-1 ring-brown-soft/60"><Icon name="user" />That's me</button>
                     </div>
                 </form>
             </div>
             <div class="mt-6 flex justify-between">
-                <button @click="go(page - 1)" :disabled="page <= 1" class="rounded-full px-5 py-2 text-sm font-semibold ring-1 ring-brown-soft/60 disabled:opacity-40">← Previous</button>
-                <button @click="go(page + 1)" :disabled="page >= total" class="rounded-full bg-star px-5 py-2 text-sm font-semibold text-white disabled:opacity-40">Next →</button>
+                <button @click="go(page - 1)" :disabled="page <= 1" class="btn-micro inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-sm font-semibold ring-1 ring-brown-soft/60 disabled:opacity-40"><Icon name="arrow-left" />Previous</button>
+                <button @click="go(page + 1)" :disabled="page >= total" class="btn-micro inline-flex items-center gap-1.5 rounded-full bg-star px-5 py-2 text-sm font-semibold text-white disabled:opacity-40">Next<Icon name="arrow-right" class="icon-nudge" /></button>
             </div>
         </section>
         <section v-else-if="canRead" class="mx-auto mt-10 max-w-5xl px-5">
-            <p class="rounded-2xl bg-white p-6 text-sm text-ink/60 ring-1 ring-brown-soft/30">Pages for this edition are still being prepared.</p>
+            <p class="rounded-2xl bg-card shadow-soft p-6 text-sm text-ink/60 ring-1 ring-brown-soft/30">Pages for this edition are still being prepared.</p>
         </section>
+        <Teleport to="body">
+            <Transition name="reader">
+                <ImmersiveReader v-if="immersive" v-model:page="page" v-model:mode="mode" :edition="edition" :pages="pages" :blocks="blocks"
+                                 :start-at-cover="immersiveFromCover" @close="closeReader" />
+            </Transition>
+        </Teleport>
     </SiteLayout>
 </template>

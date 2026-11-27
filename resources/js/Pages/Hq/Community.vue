@@ -1,4 +1,5 @@
 <script setup>
+import Icon from '@/Components/Icon.vue';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import InputError from '@/Components/InputError.vue';
@@ -29,11 +30,11 @@ const testDigest = () => router.post(route('hq.digest.test'), {}, { preserveScro
     <Head title="Community · HQ" />
     <AuthenticatedLayout>
         <template #header>
-            <Link :href="route('hq.index')" class="text-xs font-semibold uppercase tracking-[0.2em] text-brown">← Editorial HQ</Link>
+            <Link :href="route('hq.index')" class="eyebrow hover:text-star"><Icon name="arrow-left" />Editorial HQ</Link>
             <h1 class="mt-2 font-display text-4xl font-extrabold">Community</h1>
         </template>
         <div class="grid gap-8 lg:grid-cols-2">
-            <section class="rounded-2xl bg-white p-6 ring-1 ring-brown-soft/30">
+            <section class="rounded-2xl bg-card shadow-soft p-6 ring-1 ring-brown-soft/30">
                 <h2 class="font-display text-xl font-bold">Homecoming events</h2>
                 <p class="mt-1 text-sm text-ink/60">Next jubilee set: Class of {{ jubileeSet }} (admitted {{ jubileeSet }}, homecoming {{ jubileeSet + 50 }}).</p>
                 <form @submit.prevent="saveEvent" class="mt-4 space-y-3">
@@ -63,7 +64,7 @@ const testDigest = () => router.post(route('hq.digest.test'), {}, { preserveScro
                 </ul>
             </section>
 
-            <section class="rounded-2xl bg-white p-6 ring-1 ring-brown-soft/30">
+            <section class="rounded-2xl bg-card shadow-soft p-6 ring-1 ring-brown-soft/30">
                 <h2 class="font-display text-xl font-bold">Old Boy of the month</h2>
                 <form @submit.prevent="saveFeature" class="mt-4 space-y-3">
                     <div class="grid grid-cols-2 gap-2">
@@ -86,7 +87,7 @@ const testDigest = () => router.post(route('hq.digest.test'), {}, { preserveScro
                 </div>
             </section>
 
-            <section class="rounded-2xl bg-white p-6 ring-1 ring-brown-soft/30 lg:col-span-2">
+            <section class="rounded-2xl bg-card shadow-soft p-6 ring-1 ring-brown-soft/30 lg:col-span-2">
                 <h2 class="font-display text-xl font-bold">Announcements</h2>
                 <p class="mt-1 text-sm text-ink/60">General announcements show on the home page and digest. Pick a set or house to post it as set/house news instead.</p>
                 <form @submit.prevent="saveAnn" class="mt-4 grid gap-3 md:grid-cols-[1fr_1fr]">

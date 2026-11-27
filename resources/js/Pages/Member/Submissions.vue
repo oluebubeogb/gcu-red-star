@@ -12,7 +12,7 @@ const tone = { submitted: 'bg-milk text-brown', in_review: 'bg-pink-soft text-st
     <AuthenticatedLayout>
         <template #header><h1 class="font-display text-4xl font-extrabold">My submissions</h1></template>
         <div class="grid gap-8 lg:grid-cols-[1.2fr_1fr]">
-            <form @submit.prevent="submit" class="space-y-4 rounded-2xl bg-white p-6 ring-1 ring-brown-soft/30">
+            <form @submit.prevent="submit" class="space-y-4 rounded-2xl bg-card shadow-soft p-6 ring-1 ring-brown-soft/30">
                 <div>
                     <label class="text-sm font-semibold">Title</label>
                     <input v-model="form.title" class="mt-1 w-full rounded-lg border-brown-soft/60 focus:border-star focus:ring-star" />
@@ -32,7 +32,7 @@ const tone = { submitted: 'bg-milk text-brown', in_review: 'bg-pink-soft text-st
                 </div>
                 <div>
                     <label class="text-sm font-semibold">{{ form.kind === 'photo' ? 'Caption / story (optional)' : 'Your piece' }}</label>
-                    <textarea v-model="form.body" rows="10" class="mt-1 w-full rounded-lg border-brown-soft/60 font-serif focus:border-star focus:ring-star"></textarea>
+                    <textarea v-model="form.body" rows="10" class="mt-1 w-full rounded-lg border-brown-soft/60 focus:border-star focus:ring-star"></textarea>
                     <InputError :message="form.errors.body" />
                 </div>
                 <button :disabled="form.processing" class="rounded-full bg-star px-6 py-2.5 text-sm font-bold text-white disabled:opacity-50">Send to the editors</button>
@@ -40,7 +40,7 @@ const tone = { submitted: 'bg-milk text-brown', in_review: 'bg-pink-soft text-st
             <div>
                 <p v-if="!submissions.length" class="rounded-2xl border border-dashed border-brown-soft/60 p-6 text-sm text-ink/60">Nothing submitted yet.</p>
                 <ul class="space-y-3">
-                    <li v-for="s in submissions" :key="s.id" class="flex items-center justify-between gap-3 rounded-xl bg-white p-4 ring-1 ring-brown-soft/30">
+                    <li v-for="s in submissions" :key="s.id" class="flex items-center justify-between gap-3 rounded-xl bg-card shadow-soft p-4 ring-1 ring-brown-soft/30">
                         <div class="min-w-0"><p class="truncate font-semibold">{{ s.title }}</p><p class="text-xs capitalize text-ink/60">{{ s.kind }} · {{ new Date(s.created_at).toLocaleDateString() }}</p></div>
                         <span :class="tone[s.status]" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold capitalize">{{ s.status.replace('_', ' ') }}</span>
                     </li>

@@ -43,6 +43,30 @@ class Edition extends Model
         return $this->cover_path ? app(MagazineStorage::class)->url($this->cover_path) : null;
     }
 
+    /** Sibling keys for optimised variants: "…/cover.webp" → "…/cover-thumb.webp", "…/cover-og.jpg". */
+    public static function coverVariantKeys(string $key): array
+    {
+        $stem = preg_replace('/\.[a-z0-9]+$/i', '', $key);
+        return ['thumb' => $stem.'-thumb.webp', 'og' => $stem.'-og.jpg'];
+    }
+
+    /**
+     * Key of an optimised cover variant if one was written (seeded covers ship a 480w thumb and an 800w JPEG
+     * for link previews). Only seed/ keys are checked so listings never make extra storage calls for uploads.
+     */
+    public function coverVariantKey(string $variant): ?string
+    {
+        if (! $this->cover_path || ! str_starts_with($this->cover_path, 'seed/')) return null;
+        $key = self::coverVariantKeys($this->cover_path)[$variant] ?? null;
+        return $key && app(MagazineStorage::class)->exists($key) ? $key : null;
+    }
+
+    public function coverThumbUrl(): ?string
+    {
+        $key = $this->coverVariantKey('thumb');
+        return $key ? app(MagazineStorage::class)->url($key) : $this->coverUrl();
+    }
+
     /** Mark for (re)processing and notify the Python worker. The worker also polls the DB as a fallback. */
     public function queueProcessing(): void
     {
