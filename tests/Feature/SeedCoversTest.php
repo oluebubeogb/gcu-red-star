@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Ad;
 use App\Models\Edition;
+use App\Models\Sponsorship;
 use App\Models\User;
 use App\Storage\MagazineStorage;
 use App\Support\DemoData;
@@ -89,6 +90,30 @@ class SeedCoversTest extends TestCase
         $ad->refresh();
         $this->assertSame('seed/ads/notice-class-of-83.webp', $ad->image_path);
         $this->assertStringContainsString('1983', $ad->advertiser);
+    }
+
+    public function test_seeded_sponsors_and_listing_use_the_bundled_brand_logos(): void
+    {
+        $admin = User::factory()->create(['username' => 'logos', 'role' => 'admin']);
+        $this->actingAs($admin)->post('/hq/demo', ['count' => 3])->assertSessionHasNoErrors();
+        foreach (DemoData::SEED_LOGOS as $name => $spec) {
+            $sp = Sponsorship::where('sponsor_name', $name)->first();
+            if ($sp) {
+                $this->assertSame($spec['key'].'.webp', $sp->logo_path);
+                Storage::disk('magazines')->assertExists($spec['key'].'.webp');
+            }
+        }
+        $this->assertSame('seed/logos/umuahia-hills-legal-practice.webp', Sponsorship::where('sponsor_name', 'Umuahia Hills Legal Practice')->firstOrFail()->logo_path);
+    }
+
+    public function test_seed_covers_command_refreshes_existing_demo_sponsor_logos(): void
+    {
+        $owner = User::factory()->create();
+        $sp = Sponsorship::forceCreate(['user_id' => $owner->id, 'sponsor_type' => 'set', 'sponsor_name' => 'Class of 1975', 'set_year' => 1975,
+            'target' => 'edition', 'logo_path' => 'seed/logos/sponsor-0.webp', 'email' => 'x@example.com', 'amount_kobo' => 1, 'status' => 'approved',
+            'paid_at' => now(), 'is_demo' => true]);
+        $this->artisan('redstar:seed-covers')->assertSuccessful();
+        $this->assertSame('seed/logos/class-of-1975.webp', $sp->fresh()->logo_path);
     }
 
     public function test_hq_can_add_and_remove_an_image_on_a_notice(): void

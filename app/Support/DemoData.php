@@ -337,7 +337,7 @@ final class DemoData
         foreach ($listings as $i => $row) {
             if ($i >= $users->count()) break;
             $u = $users[$i];
-            $logo = SeedArt::logo('seed/logos/'.Str::slug($row[0]).'.webp', $row[0]);
+            $logo = self::bundledLogo($row[0]) ?? SeedArt::logo('seed/logos/'.Str::slug($row[0]).'.webp', $row[0]);
             Business::create([
                 'user_id' => $u->id, 'name' => $row[0], 'slug' => Str::slug($row[0]),
                 'category' => $row[1], 'description' => $row[3], 'state' => 'Abia', 'location' => $row[2],
@@ -360,7 +360,7 @@ final class DemoData
             ['house', 'Wareham House Old Boys', null, 'Wareham House', 'homecoming', 'Wareham stands with the College at Homecoming.'],
             ['company', 'Umuahia Hills Legal Practice', null, null, 'edition', 'Proud to support The Red Star.'],
         ] as $i => $s) {
-            $logo = SeedArt::logo('seed/logos/sponsor-'.$i.'.webp', $s[1]);
+            $logo = self::bundledLogo($s[1]) ?? SeedArt::logo('seed/logos/sponsor-'.$i.'.webp', $s[1]);
             Sponsorship::create([
                 'package_id' => $package->id, 'user_id' => $owner->id,
                 'sponsor_type' => $s[0], 'sponsor_name' => $s[1], 'set_year' => $s[2], 'house' => $s[3],
@@ -408,6 +408,19 @@ final class DemoData
             'body' => "With pride and affection, the GCUOBA Class of '83 congratulates the Class of 1975 on a memorable golden jubilee Homecoming, 12–14 December 2025.",
         ],
     ];
+
+    /** Real sponsor/brand logos bundled in resources/seed/images, keyed by sponsor or business name. Also applied by redstar:seed-covers. */
+    public const SEED_LOGOS = [
+        'Class of 1975' => ['image' => 'logo-class-of-1975', 'key' => 'seed/logos/class-of-1975'],
+        'Wareham House Old Boys' => ['image' => 'logo-wareham-house-old-boys', 'key' => 'seed/logos/wareham-house-old-boys'],
+        'Umuahia Hills Legal Practice' => ['image' => 'logo-umuahia-hills-legal-practice', 'key' => 'seed/logos/umuahia-hills-legal-practice'],
+    ];
+
+    public static function bundledLogo(string $name): ?string
+    {
+        $spec = self::SEED_LOGOS[$name] ?? null;
+        return $spec ? SeedArt::bundledImage($spec['image'], $spec['key']) : null;
+    }
 
     /** slug => bundled cover art name, for redstar:seed-covers. */
     public static function coverArt(): array

@@ -3,6 +3,8 @@
 namespace App\Console\Commands;
 
 use App\Models\Ad;
+use App\Models\Business;
+use App\Models\Sponsorship;
 use App\Models\Edition;
 use App\Support\DemoData;
 use App\Support\SeedArt;
@@ -48,6 +50,16 @@ class SeedCoversCommand extends Command
             $m++;
         }
         $this->info("Updated {$m} ad/notice image(s).");
+
+        // Real logos for the seeded sponsors (and the seeded Umuahia Hills Legal Practice listing).
+        $l = 0;
+        foreach (DemoData::SEED_LOGOS as $name => $spec) {
+            $key = DemoData::bundledLogo($name);
+            if (! $key) { $this->warn("skip logo {$name} (image {$spec['image']} missing)"); continue; }
+            $l += Sponsorship::where('is_demo', true)->where('sponsor_name', $name)->update(['logo_path' => $key]);
+            $l += Business::where('is_demo', true)->where('name', $name)->update(['logo_path' => $key]);
+        }
+        $this->info("Updated {$l} sponsor/business logo(s).");
         return self::SUCCESS;
     }
 }

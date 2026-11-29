@@ -87,3 +87,8 @@
 - **Under the magazine description:** Start reading, Share, Save for offline, Download PDF and Order a printed copy are icon-only, all the same soft cream/stone button (no red / green / black / brown fills). Start reading uses the open-book icon and still opens the immersive reader; Order a printed copy uses a cart icon, with the ₦ price (or “sold out”) in the tooltip. Existing show/hide rules, offline progress and saved state are unchanged. “Sign in to download or bookmark” is now a short text line under the icons.
 - **Footer:** the old Previous / Next *page* buttons are replaced by **Previous magazine** and **Next magazine**, linking to the adjacent published editions (`prevEdition` / `nextEdition` from `PublicController`). A missing neighbour is hidden. Labels wrap cleanly on a narrow phone; the edition title is in the link `title`. Page turning stays in the reader toolbar (and in the immersive reader).
 
+
+## 13. Real sponsor logos in the seed
+- Bundled logos for Class of 1975, Wareham House Old Boys and Umuahia Hills Legal Practice in `resources/seed/images/logo-*.webp|jpg`.
+- `DemoData::SEED_LOGOS` / `bundledLogo()` use them when seeding sponsors (and the Umuahia Hills Legal Practice listing).
+- `php artisan redstar:seed-covers` now also swaps the logos onto already-seeded demo sponsors/listing (demo rows only).
