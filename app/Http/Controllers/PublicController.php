@@ -72,6 +72,8 @@ class PublicController extends Controller
             'shareUrl' => route('editions.show', $edition->slug),
             'sponsors' => $edition->sponsorships()->credited()->with('package:id,name')->get()->map->credit(),
             'sidebarAd' => \App\Support\Ads::pick('edition_sidebar', $user)[0] ?? null,
+            'prevEdition' => $this->neighbour($edition, true),
+            'nextEdition' => $this->neighbour($edition, false),
             'print' => $edition->print_available && $edition->print_price_kobo ? ['price_kobo' => $edition->print_price_kobo, 'stock' => $edition->print_stock] : null,
             'tags' => $canRead ? \App\Models\PageTag::with('user:id,name,username,show_in_directory')->where('edition_id', $edition->id)->get()
                 ->map(fn ($t) => [
@@ -89,6 +91,25 @@ class PublicController extends Controller
             'url' => route('editions.show', $edition->slug),
             'type' => 'article',
         ]]);
+    }
+
+
+    /** Adjacent published edition: previous = older published_at, next = newer. */
+    private function neighbour(Edition $edition, bool $older): ?array
+    {
+        $op = $older ? '<' : '>';
+        $q = Edition::published()->where(function ($q) use ($edition, $op) {
+            $q->where('published_at', $op, $edition->published_at)
+                ->orWhere(function ($q) use ($edition, $op) {
+                    $q->where('published_at', $edition->published_at)
+                        ->where('id', $op, $edition->id);
+                });
+        });
+        $row = $older
+            ? $q->orderByDesc('published_at')->orderByDesc('id')->first()
+            : $q->orderBy('published_at')->orderBy('id')->first();
+
+        return $row ? $this->card($row) : null;
     }
 
     /** Comfort Reading blocks; pages with approved AI OCR cleanup use the cleaned text instead. */
