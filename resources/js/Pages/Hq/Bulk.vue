@@ -4,6 +4,7 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import axios from 'axios';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import SelectField from '@/Components/SelectField.vue';
 const props = defineProps({ folders: Array, editions: Array, maxKb: Number });
 const opts = reactive({ csv: 'filename,title,date,volume,issue,members_only\n', access: 'public', auto_publish: false });
 const queue = ref([]); // { file, state, error }
@@ -49,14 +50,14 @@ const badge = { ready: 'bg-green-100 text-green-800', failed: 'bg-star text-whit
                 <p class="text-xs text-ink/60">Columns: <code>filename,title,date,volume,issue,members_only</code>. Rows are matched by file name; files without a row get a title from the file name and a year if one appears in it.</p>
                 <textarea v-model="opts.csv" rows="6" class="w-full rounded-lg border-brown-soft/60 font-mono text-xs"></textarea>
                 <div class="flex flex-wrap items-center gap-4 text-sm">
-                    <label>Default access <select v-model="opts.access" class="rounded-lg border-brown-soft/60 text-sm"><option value="public">Public</option><option value="members">Members only</option></select></label>
+                    <label>Default access <SelectField v-model="opts.access" class="rounded-lg border-brown-soft/60 text-sm"><option value="public">Public</option><option value="members">Members only</option></SelectField></label>
                     <label><input type="checkbox" v-model="opts.auto_publish" class="rounded text-star" /> Publish automatically when ready</label>
                 </div>
             </div>
             <div class="space-y-4">
                 <div class="rounded-2xl bg-card shadow-soft p-5 ring-1 ring-brown-soft/30">
                     <h2 class="font-display text-xl font-bold">2a. Upload PDFs</h2>
-                    <input type="file" multiple accept="application/pdf" @change="pick" class="mt-2 block text-sm" />
+                    <input type="file" multiple accept="application/pdf" @change="pick" class="rs-file mt-2" />
                     <ul v-if="queue.length" class="mt-3 max-h-60 space-y-1 overflow-auto text-xs">
                         <li v-for="q in queue" :key="q.file.name" class="flex justify-between gap-2"><span class="truncate">{{ q.file.name }}</span>
                             <span :class="{ 'text-green-700': q.state === 'done', 'text-star': q.state === 'error' }">{{ q.state }}{{ q.error ? `: ${q.error}` : '' }}</span></li>
@@ -67,7 +68,7 @@ const badge = { ready: 'bg-green-100 text-green-800', failed: 'bg-star text-whit
                     <h2 class="font-display text-xl font-bold">2b. …or import a folder on the server</h2>
                     <p class="text-xs text-ink/60">Copy PDFs to <code>storage/app/magazines/imports/&lt;folder&gt;/</code> on the volume (e.g. with scp/rsync). Files are moved into place.</p>
                     <div v-if="folders.length" class="mt-2 flex gap-2">
-                        <select v-model="folder.path" class="flex-1 rounded-lg border-brown-soft/60 text-sm"><option v-for="f in folders" :key="f.path" :value="f.path">{{ f.path }} ({{ f.pdfs }} PDFs)</option></select>
+                        <SelectField v-model="folder.path" class="flex-1 rounded-lg border-brown-soft/60 text-sm"><option v-for="f in folders" :key="f.path" :value="f.path">{{ f.path }} ({{ f.pdfs }} PDFs)</option></SelectField>
                         <button @click="importFolder" class="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-milk">Import</button>
                     </div>
                     <p v-else class="mt-2 text-sm text-ink/60">No folders under imports/ yet.</p>

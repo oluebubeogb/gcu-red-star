@@ -4,6 +4,7 @@ import { reactive } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import SiteLayout from '@/Layouts/SiteLayout.vue';
 import Reveal from '@/Components/Reveal.vue';
+import SelectField from '@/Components/SelectField.vue';
 const props = defineProps({ businesses: Object, filters: Object, categories: Array, states: Array });
 const f = reactive({ q: props.filters.q || '', category: props.filters.category || '', state: props.filters.state || '' });
 const apply = () => router.get(route('directory'), Object.fromEntries(Object.entries(f).filter(([, v]) => v)), { preserveState: true });
@@ -20,10 +21,10 @@ const user = usePage().props.auth.user;
                 </div>
                 <Link :href="user ? route('businesses.mine') : route('register')" class="rounded-full bg-star px-5 py-2 text-sm font-bold text-white">List your business — free</Link>
             </div>
-            <form @submit.prevent="apply" class="mt-6 grid gap-2 sm:grid-cols-[1fr_auto_auto_auto]">
+            <form @submit.prevent="apply" class="mt-6 grid min-w-0 gap-2 sm:grid-cols-[1fr_auto_auto_auto]">
                 <input v-model="f.q" placeholder="Search businesses" class="rounded-full border-brown-soft/60 px-4" />
-                <select v-model="f.category" @change="apply" class="rounded-full border-brown-soft/60"><option value="">All categories</option><option v-for="c in categories" :key="c">{{ c }}</option></select>
-                <select v-model="f.state" @change="apply" class="rounded-full border-brown-soft/60"><option value="">All states</option><option v-for="s in states" :key="s">{{ s }}</option></select>
+                <SelectField v-model="f.category" @change="apply" class="rounded-full border-brown-soft/60"><option value="">All categories</option><option v-for="c in categories" :key="c">{{ c }}</option></SelectField>
+                <SelectField v-model="f.state" @change="apply" class="rounded-full border-brown-soft/60"><option value="">All states</option><option v-for="s in states" :key="s">{{ s }}</option></SelectField>
                 <button class="rounded-full bg-ink px-5 py-2 text-sm font-semibold text-milk">Search</button>
             </form>
             <p v-if="!businesses.data.length" class="mt-10 text-sm text-ink/60">No businesses match yet.</p>

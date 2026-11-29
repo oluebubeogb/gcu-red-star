@@ -5,6 +5,7 @@ import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
+import SelectField from '@/Components/SelectField.vue';
 
 defineProps({ categories: Array, houses: Array });
 const thisYear = new Date().getFullYear();
@@ -75,10 +76,10 @@ const submit = () => {
                 </div>
                 <div v-if="form.category !== 'teacher'">
                     <InputLabel for="house" value="House" />
-                    <select id="house" v-model="form.house" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-star focus:ring-star">
+                    <SelectField id="house" v-model="form.house" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-star focus:ring-star">
                         <option value="">Select your house</option>
                         <option v-for="h in houses" :key="h" :value="h">{{ h }}</option>
-                    </select>
+                    </SelectField>
                     <InputError class="mt-2" :message="form.errors.house" />
                 </div>
             </div>

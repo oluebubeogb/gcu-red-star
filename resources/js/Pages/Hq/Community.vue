@@ -3,6 +3,7 @@ import Icon from '@/Components/Icon.vue';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import InputError from '@/Components/InputError.vue';
+import SelectField from '@/Components/SelectField.vue';
 const props = defineProps({ events: Array, announcements: Array, features: Array, houses: Array, jubileeSet: Number, digestRecipients: Number });
 const input = 'mt-1 w-full rounded-lg border-brown-soft/60 text-sm focus:border-star focus:ring-star';
 
@@ -47,7 +48,7 @@ const testDigest = () => router.post(route('hq.digest.test'), {}, { preserveScro
                     <div><label class="text-sm font-semibold">Venue</label><input v-model="ev.venue" :class="input" /></div>
                     <div><label class="text-sm font-semibold">Description</label><textarea v-model="ev.description" rows="3" :class="input"></textarea></div>
                     <div class="flex flex-wrap items-center gap-4 text-sm">
-                        <input type="file" accept="image/*" @input="ev.cover = $event.target.files[0]" />
+                        <input type="file" accept="image/*" @input="ev.cover = $event.target.files[0]" class="rs-file mt-2" />
                         <label class="flex items-center gap-2"><input type="checkbox" v-model="ev.published" class="rounded text-star" /> Published</label>
                     </div>
                     <InputError :message="ev.errors.cover" />
@@ -95,7 +96,7 @@ const testDigest = () => router.post(route('hq.digest.test'), {}, { preserveScro
                         <div><label class="text-sm font-semibold">Title</label><input v-model="an.title" :class="input" /><InputError :message="an.errors.title" /></div>
                         <div class="grid grid-cols-2 gap-2">
                             <div><label class="text-sm font-semibold">Set (optional)</label><input v-model="an.set_year" type="number" placeholder="e.g. 1976" :class="input" /></div>
-                            <div><label class="text-sm font-semibold">House (optional)</label><select v-model="an.house" :class="input"><option value="">—</option><option v-for="h in houses" :key="h">{{ h }}</option></select></div>
+                            <div><label class="text-sm font-semibold">House (optional)</label><SelectField v-model="an.house" :class="input"><option value="">—</option><option v-for="h in houses" :key="h">{{ h }}</option></SelectField></div>
                         </div>
                         <label class="flex items-center gap-2 text-sm"><input type="checkbox" v-model="an.published" class="rounded text-star" /> Published</label>
                     </div>

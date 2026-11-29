@@ -500,3 +500,205 @@ html.reader-open, html.reader-open body { overflow: hidden; overscroll-behavior:
 @media (prefers-reduced-motion: reduce) {
     .tip-btn[data-tip]::after { transition: none; }
 }
+
+/* ------------------------------------------------------------------
+ * Sleek cream dropdowns (custom SelectField + native <select> fallback)
+ * ------------------------------------------------------------------ */
+.rs-select {
+    position: relative;
+    display: inline-block;
+    vertical-align: middle;
+    min-width: 0;
+    max-width: 100%;
+}
+.rs-select.w-full,
+.rs-select.block,
+.rs-select.flex-1 {
+    display: block;
+}
+.rs-select-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    padding: .65rem .9rem;
+    font: inherit;
+    font-size: .875rem;
+    font-weight: 500;
+    line-height: 1.35;
+    text-align: left;
+    color: theme('colors.ink');
+    background: #faf5ec;
+    border: 1px solid var(--rs-border);
+    border-radius: .75rem;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .65);
+    cursor: pointer;
+    transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+.rs-select-trigger--sm { padding: .28rem .75rem; font-size: .75rem; }
+.rs-select-trigger--pill { border-radius: 9999px; padding-left: 1rem; padding-right: .85rem; }
+.rs-select-trigger.is-placeholder { color: rgba(26, 18, 16, .5); font-weight: 400; }
+.rs-select-trigger:hover:not(:disabled) { background: #f6eee2; }
+.rs-select-trigger:focus,
+.rs-select-trigger:focus-visible,
+.rs-select-trigger.is-open {
+    outline: none;
+    border-color: theme('colors.star.DEFAULT');
+    box-shadow: 0 0 0 3px rgba(165, 42, 42, .18), inset 0 1px 0 rgba(255, 255, 255, .65);
+    background: #fffaf3;
+}
+.rs-select-trigger:disabled {
+    cursor: not-allowed;
+    opacity: .55;
+}
+.rs-select-label {
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.rs-select-chevron {
+    flex-shrink: 0;
+    width: 1em;
+    height: 1em;
+    color: var(--rs-maroon);
+    transition: transform .18s var(--rs-ease);
+}
+.rs-select-trigger.is-open .rs-select-chevron { transform: rotate(180deg); }
+.rs-select-native {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+    pointer-events: none;
+}
+.rs-select-panel {
+    box-sizing: border-box;
+    overflow-x: hidden;
+    overflow-y: auto;
+    max-width: calc(100vw - 16px);
+    padding: .35rem;
+    background: #faf5ec;
+    border: 1px solid var(--rs-border);
+    border-radius: .9rem;
+    box-shadow: var(--rs-shadow-lift);
+    color: theme('colors.ink');
+    -webkit-overflow-scrolling: touch;
+}
+.rs-select-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    padding: .55rem .7rem;
+    border-radius: .6rem;
+    font-size: .875rem;
+    line-height: 1.3;
+    cursor: pointer;
+}
+.rs-select-option-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rs-select-option.is-active,
+.rs-select-option:hover:not(.is-disabled) {
+    background: rgb(var(--rs-blush));
+}
+.rs-select-option.is-selected {
+    color: var(--rs-maroon);
+    font-weight: 600;
+}
+.rs-select-option.is-disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+.rs-select-check {
+    flex-shrink: 0;
+    width: 1em;
+    height: 1em;
+    color: var(--rs-maroon);
+}
+.rs-select-empty {
+    padding: .7rem;
+    font-size: .8rem;
+    color: rgba(26, 18, 16, .5);
+    text-align: center;
+}
+
+/* Native <select> fallback (cream field, custom chevron) if any remain. */
+select:not(.rs-select-native) {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    width: auto;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    background-color: #faf5ec;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%236E1B1B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right .7rem center;
+    background-size: 1rem;
+    padding-right: 2.15rem;
+    color: theme('colors.ink');
+    border-color: var(--rs-border);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .65);
+}
+select:not(.rs-select-native):focus {
+    outline: none;
+    border-color: theme('colors.star.DEFAULT');
+    box-shadow: 0 0 0 3px rgba(165, 42, 42, .18), inset 0 1px 0 rgba(255, 255, 255, .65);
+}
+
+/* Styled file picker button (cream / maroon pill). */
+.rs-file {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    font-size: .875rem;
+    color: rgba(26, 18, 16, .7);
+}
+.rs-file::file-selector-button {
+    margin-right: .75rem;
+    padding: .45rem 1rem;
+    border: 0;
+    border-radius: 9999px;
+    background: #faf5ec;
+    color: var(--rs-maroon);
+    font: inherit;
+    font-size: .8rem;
+    font-weight: 700;
+    box-shadow: inset 0 0 0 1px var(--rs-border);
+    cursor: pointer;
+}
+.rs-file::-webkit-file-upload-button {
+    -webkit-appearance: none;
+    appearance: none;
+    margin-right: .75rem;
+    padding: .45rem 1rem;
+    border: 0;
+    border-radius: 9999px;
+    background: #faf5ec;
+    color: var(--rs-maroon);
+    font: inherit;
+    font-size: .8rem;
+    font-weight: 700;
+    box-shadow: inset 0 0 0 1px var(--rs-border);
+    cursor: pointer;
+}
+.rs-file:hover::file-selector-button { background: rgb(var(--rs-blush)); }
+.rs-file:hover::-webkit-file-upload-button { background: rgb(var(--rs-blush)); }
+
+@media (prefers-reduced-motion: reduce) {
+    .rs-select-trigger, .rs-select-chevron { transition: none; }
+}

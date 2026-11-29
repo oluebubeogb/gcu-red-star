@@ -4,6 +4,7 @@ import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
+import SelectField from '@/Components/SelectField.vue';
 
 defineProps({
     houses: { type: Array, default: () => [] },
@@ -104,9 +105,9 @@ const form = useForm({
                 <div><InputLabel for="graduation_year" value="Graduation year" /><TextInput id="graduation_year" type="number" class="mt-1 block w-full" v-model="form.graduation_year" /><InputError class="mt-2" :message="form.errors.graduation_year" /></div>
                 <div><InputLabel for="current_class" value="Current class" /><TextInput id="current_class" type="text" class="mt-1 block w-full" v-model="form.current_class" /><InputError class="mt-2" :message="form.errors.current_class" /></div>
                 <div><InputLabel for="house" value="House" />
-                    <select id="house" v-model="form.house" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-star focus:ring-star">
+                    <SelectField id="house" v-model="form.house" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-star focus:ring-star">
                         <option value="">— None —</option><option v-for="h in houses" :key="h" :value="h">{{ h }}</option>
-                    </select><InputError class="mt-2" :message="form.errors.house" /></div>
+                    </SelectField><InputError class="mt-2" :message="form.errors.house" /></div>
             </div>
 
             <div>

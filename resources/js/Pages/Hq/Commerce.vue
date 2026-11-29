@@ -4,6 +4,7 @@ import { reactive, ref } from 'vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { naira } from '@/money';
+import SelectField from '@/Components/SelectField.vue';
 const props = defineProps({ gateway: Object, packages: Array, sponsorships: Array, businesses: Array, ads: Array, slots: Array,
     featuredMonthKobo: Number, printEditions: Array, orders: Array, statuses: Array });
 const tab = ref('sponsors');
@@ -62,7 +63,7 @@ const input = 'rounded-lg border-brown-soft/60 text-sm';
                 <h2 class="font-display text-xl font-bold">Packages</h2>
                 <div v-for="p in packages" :key="p.id" class="mt-3 grid gap-2 border-t border-milk pt-3 md:grid-cols-[1fr_120px_110px_1.5fr_auto]">
                     <input v-model="pkgEdits[p.id].name" :class="input" />
-                    <select v-model="pkgEdits[p.id].target" :class="input"><option value="any">Any</option><option value="edition">Edition</option><option value="homecoming">Homecoming</option></select>
+                    <SelectField v-model="pkgEdits[p.id].target" :class="input"><option value="any">Any</option><option value="edition">Edition</option><option value="homecoming">Homecoming</option></SelectField>
                     <input v-model="pkgEdits[p.id].price_naira" type="number" :class="input" title="Price (₦)" />
                     <input v-model="pkgEdits[p.id].perks" :class="input" placeholder="Perks" />
                     <div class="flex items-center gap-2 text-xs"><label><input type="checkbox" v-model="pkgEdits[p.id].active" class="rounded text-star" /> active</label>
@@ -71,7 +72,7 @@ const input = 'rounded-lg border-brown-soft/60 text-sm';
                 </div>
                 <form @submit.prevent="addPackage" class="mt-4 grid gap-2 border-t border-milk pt-4 md:grid-cols-[1fr_120px_110px_1.5fr_auto]">
                     <input v-model="pkg.name" placeholder="New package name" :class="input" />
-                    <select v-model="pkg.target" :class="input"><option value="any">Any</option><option value="edition">Edition</option><option value="homecoming">Homecoming</option></select>
+                    <SelectField v-model="pkg.target" :class="input"><option value="any">Any</option><option value="edition">Edition</option><option value="homecoming">Homecoming</option></SelectField>
                     <input v-model="pkg.price_naira" type="number" placeholder="₦" :class="input" />
                     <input v-model="pkg.perks" placeholder="Perks (e.g. logo on edition page)" :class="input" />
                     <button class="rounded-full bg-star px-4 py-1.5 text-sm font-semibold text-white">Add</button>
@@ -152,7 +153,7 @@ const input = 'rounded-lg border-brown-soft/60 text-sm';
                     <p><b>#{{ o.id }}</b> {{ o.edition?.title }} × {{ o.quantity }} · {{ naira(o.amount_kobo) }} · {{ o.user?.name }} ({{ o.user?.email }}) · {{ o.created }}</p>
                     <p class="text-xs text-ink/60">{{ o.fulfilment === 'pickup' ? 'Pickup at school' : `${o.address}, ${o.city}, ${o.state}` }} · {{ o.name }} {{ o.phone }}</p>
                     <div class="mt-2 flex flex-wrap gap-2">
-                        <select v-model="orderEdits[o.id].status" :class="input"><option v-for="s in statuses.filter((x) => x !== 'pending_payment')" :key="s" :value="s">{{ s }}</option></select>
+                        <SelectField v-model="orderEdits[o.id].status" :class="input"><option v-for="s in statuses.filter((x) => x !== 'pending_payment')" :key="s" :value="s">{{ s }}</option></SelectField>
                         <input v-model="orderEdits[o.id].tracking_note" placeholder="Tracking note (emailed to the member)" :class="input" class="flex-1" />
                         <button @click="saveOrder(o)" class="rounded-full bg-ink px-3 py-1 text-xs font-semibold text-milk">Update</button>
                     </div>

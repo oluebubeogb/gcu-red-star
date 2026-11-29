@@ -3,6 +3,7 @@ import Icon from '@/Components/Icon.vue';
 import { ref } from 'vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import SelectField from '@/Components/SelectField.vue';
 const props = defineProps({ counts: Object, byCategory: Object, submissions: Array, editionStatus: Object, demo: Object });
 const demoCount = ref(25);
 const seedDemo = () => router.post(route('hq.demo.seed'), { count: demoCount.value }, { preserveScroll: true });
@@ -68,9 +69,9 @@ const setStatus = (s, status) => router.patch(route('hq.submissions.update', s.i
                         <span v-if="s.user?.category === 'friend'" class="ml-1 rounded-full bg-pink-soft px-2 py-0.5 text-[10px] font-bold uppercase text-star-800" title="Submitted by a Friend of GCU (not a student, teacher or old boy)">Friend of GCU</span>
                         <span v-if="s.ai_review?.spam_score >= 0.6" class="ml-1 rounded-full bg-star px-2 py-0.5 text-[10px] font-bold uppercase text-white" title="AI assistant thinks this may be spam or abusive">likely spam</span>
                         <span v-if="s.is_demo" class="ml-1 rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-bold uppercase text-gray-600">seeded</span></span>
-                    <select :value="s.status" @click.stop @change="setStatus(s, $event.target.value)" class="rounded-full border-brown-soft/60 py-1 text-xs">
+                    <SelectField :value="s.status" @click.stop @change="setStatus(s, $event.target.value)" class="rounded-full border-brown-soft/60 py-1 text-xs">
                         <option value="submitted">Submitted</option><option value="in_review">In review</option><option value="accepted">Accepted</option><option value="declined">Declined</option>
-                    </select>
+                    </SelectField>
                 </summary>
                 <a v-if="s.photo_url" :href="s.photo_url" target="_blank" class="mt-3 block"><img :src="s.photo_url" :alt="s.title" class="max-h-80 rounded-lg ring-1 ring-brown-soft/30" /></a>
                 <p v-if="s.body" class="mt-3 whitespace-pre-line text-ink/80">{{ s.body }}</p>

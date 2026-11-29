@@ -9,6 +9,7 @@ import ImmersiveReader from '@/Components/ImmersiveReader.vue';
 import Icon from '@/Components/Icon.vue';
 import { naira } from '@/money';
 import { isSaved, offlineSupported, removeEdition, saveEdition } from '@/offline';
+import SelectField from '@/Components/SelectField.vue';
 const props = defineProps({
     edition: Object, canRead: Boolean, canDownload: Boolean, startPage: Number,
     pages: Array, blocks: Object, bookmarks: Array, shareUrl: String, summary: Object, audio: { type: Object, default: () => ({}) }, tags: { type: Array, default: () => [] },
@@ -277,7 +278,7 @@ const toggleBookmark = () => bookmark.value
                 </div>
                 <form v-if="canDownload" @submit.prevent="addTag()" class="mt-4 space-y-2 border-t border-milk pt-4 text-sm">
                     <div class="flex flex-wrap gap-2">
-                        <select v-model="tagMode" class="rounded-full border-brown-soft/60 py-1 text-sm"><option value="member">Member (username)</option><option value="name">Name (no account)</option></select>
+                        <SelectField v-model="tagMode" class="rounded-full border-brown-soft/60 py-1 text-sm"><option value="member">Member (username)</option><option value="name">Name (no account)</option></SelectField>
                         <input v-if="tagMode === 'member'" v-model="tagForm.username" placeholder="@username" class="min-w-0 flex-1 rounded-full border-brown-soft/60 py-1 text-sm" />
                         <input v-else v-model="tagForm.name" placeholder="Full name" class="min-w-0 flex-1 rounded-full border-brown-soft/60 py-1 text-sm" />
                     </div>
