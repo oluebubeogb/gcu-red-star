@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import SiteLayout from '@/Layouts/SiteLayout.vue';
 import ShareButton from '@/Components/ShareButton.vue';
@@ -10,6 +10,7 @@ import Icon from '@/Components/Icon.vue';
 import { naira } from '@/money';
 import { isSaved, offlineSupported, removeEdition, saveEdition } from '@/offline';
 import SelectField from '@/Components/SelectField.vue';
+import { loadFlow, saveFlow, scrollBehavior } from '@/readerFlow';
 const props = defineProps({
     edition: Object, canRead: Boolean, canDownload: Boolean, startPage: Number,
     pages: Array, blocks: Object, bookmarks: Array, shareUrl: String, summary: Object, audio: { type: Object, default: () => ({}) }, tags: { type: Array, default: () => [] },
@@ -21,6 +22,9 @@ const payments = usePage().props.payments;
 const total = computed(() => props.pages.length);
 const page = ref(Math.min(props.startPage || 1, Math.max(1, total.value)));
 const mode = ref('pages');
+const flow = ref('paged'); // 'paged' (default) | 'scroll' — persisted as redstar.reader.mode
+const flowTip = computed(() => (flow.value === 'scroll' ? 'Scroll mode' : 'Page mode'));
+const toggleFlow = () => { flow.value = flow.value === 'scroll' ? 'paged' : 'scroll'; };
 const current = computed(() => props.pages.find((p) => p.n === page.value));
 const currentBlocks = computed(() => props.blocks?.[page.value] || []);
 const bookmark = computed(() => props.bookmarks.find((b) => b.page_number === page.value));
@@ -40,7 +44,25 @@ const closeReader = () => {
     requestAnimationFrame(() => document.getElementById('reader')?.scrollIntoView({ block: 'start' }));
 };
 
-const go = (n) => { page.value = Math.min(Math.max(1, n), total.value); };
+let scrollingToPage = false;
+let scrollUnlock = 0;
+const markScrolling = (ms = 600) => {
+    scrollingToPage = true;
+    clearTimeout(scrollUnlock);
+    scrollUnlock = setTimeout(() => { scrollingToPage = false; }, ms);
+};
+const pageEl = (n) => document.getElementById(`rs-page-${n}`);
+const go = (n) => {
+    const next = Math.min(Math.max(1, n), total.value || 1);
+    if (flow.value === 'scroll' && !immersive.value) {
+        markScrolling();
+        page.value = next;
+        nextTick(() => pageEl(next)?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' }));
+        return;
+    }
+    page.value = next;
+};
+
 // Rough read time from the Comfort Reading text (~220 words a minute).
 const readMinutes = computed(() => {
     const words = Object.values(props.blocks || {}).flat().reduce((n, b) => n + String(b.text || '').split(/\s+/).filter(Boolean).length, 0);
@@ -88,11 +110,69 @@ const printTip = computed(() => {
 });
 watch(page, (n) => {
     imageReady.value = false;
-    const url = new URL(window.location.href); url.searchParams.set('page', n);
-    window.history.replaceState(window.history.state, '', url);
-    if (!immersive.value) window.scrollTo({ top: document.getElementById('reader')?.offsetTop - 80 || 0, behavior: 'smooth' });
+    try {
+        const url = new URL(window.location.href); url.searchParams.set('page', n);
+        window.history.replaceState(window.history.state, '', url);
+    } catch { /* ignore */ }
+    // In paged mode, keep the single page under the toolbar. In scroll mode, go()
+    // (or the intersection observer) is responsible for position — don't yank the window.
+    if (flow.value === 'paged' && !immersive.value) {
+        window.scrollTo({ top: document.getElementById('reader')?.offsetTop - 80 || 0, behavior: scrollBehavior() });
+    }
     prefetch(n + 1);
 });
+watch(flow, (v) => {
+    saveFlow(v);
+    nextTick(() => {
+        bindPageObserver();
+        if (v === 'scroll' && !immersive.value) {
+            markScrolling(100);
+            pageEl(page.value)?.scrollIntoView({ behavior: 'auto', block: 'start' });
+        }
+    });
+});
+watch(mode, () => {
+    if (flow.value === 'scroll' && !immersive.value) {
+        nextTick(() => {
+            bindPageObserver();
+            markScrolling(100);
+            pageEl(page.value)?.scrollIntoView({ behavior: 'auto', block: 'start' });
+        });
+    }
+});
+watch(immersive, (open) => {
+    if (open) {
+        pageObserver?.disconnect();
+        pageObserver = null;
+        return;
+    }
+    nextTick(() => bindPageObserver());
+});
+
+let pageObserver = null;
+const pageFromViewport = () => {
+    const tools = document.querySelector('#reader .reader-tools');
+    const line = (tools ? tools.getBoundingClientRect().bottom : 80) + 16;
+    let current = page.value;
+    document.querySelectorAll('#reader [data-rs-page]').forEach((el) => {
+        if (el.getBoundingClientRect().top <= line) current = Number(el.dataset.rsPage) || current;
+    });
+    return current;
+};
+const bindPageObserver = () => {
+    pageObserver?.disconnect();
+    pageObserver = null;
+    if (flow.value !== 'scroll' || immersive.value || typeof IntersectionObserver === 'undefined') return;
+    const els = document.querySelectorAll('#reader [data-rs-page]');
+    if (!els.length) return;
+    pageObserver = new IntersectionObserver(() => {
+        if (scrollingToPage) return;
+        const n = pageFromViewport();
+        if (n && n !== page.value) page.value = n;
+    }, { root: null, rootMargin: '-80px 0px -45% 0px', threshold: [0, 0.2, 0.4, 0.6, 0.8, 1] });
+    els.forEach((el) => pageObserver.observe(el));
+};
+
 const onKey = (e) => {
     if (immersive.value) return; // the immersive reader handles its own keys
     if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
@@ -100,13 +180,25 @@ const onKey = (e) => {
     if (e.key === 'ArrowLeft') go(page.value - 1);
 };
 onMounted(() => {
+    flow.value = loadFlow();
     if (window.innerWidth < 768) mode.value = 'comfort';
     canOffline.value = props.canRead && offlineSupported();
     saved.value = isSaved(props.edition.slug);
     if (mode.value === 'pages') prefetch(page.value + 1);
     window.addEventListener('keydown', onKey);
+    nextTick(() => {
+        bindPageObserver();
+        if (flow.value === 'scroll') {
+            markScrolling(100);
+            pageEl(page.value)?.scrollIntoView({ behavior: 'auto', block: 'start' });
+        }
+    });
 });
-onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
+onBeforeUnmount(() => {
+    window.removeEventListener('keydown', onKey);
+    pageObserver?.disconnect();
+    clearTimeout(scrollUnlock);
+});
 
 // People tagging
 const pageAudio = computed(() => props.audio?.[page.value]);
@@ -203,6 +295,9 @@ const toggleBookmark = () => bookmark.value
                     <button type="button" class="reader-tool tip-btn" :class="{ 'is-on': mode === 'comfort' }" data-tip="Comfort Reading" title="Comfort Reading" aria-label="Comfort Reading" :aria-pressed="mode === 'comfort'" @click="mode = 'comfort'">
                         <Icon name="text" />
                     </button>
+                    <button type="button" class="reader-tool tip-btn" :class="{ 'is-on': flow === 'scroll' }" :data-tip="flowTip" :title="flowTip" :aria-label="flowTip" :aria-pressed="flow === 'scroll'" @click="toggleFlow">
+                        <Icon :name="flow === 'scroll' ? 'arrow-up-down' : 'columns'" />
+                    </button>
                     <button type="button" class="reader-tool tip-btn" data-tip="Fullscreen" title="Fullscreen" aria-label="Fullscreen" @click="openReader(false)">
                         <Icon name="maximize" />
                     </button>
@@ -242,7 +337,7 @@ const toggleBookmark = () => bookmark.value
                 </div>
                 <p v-if="pageSummary" class="rounded-2xl bg-milk px-4 py-2 text-sm text-ink/75 ring-1 ring-brown-soft/30"><b>Pages {{ pageSummary.from }}–{{ pageSummary.to }}:</b> {{ pageSummary.summary }}</p>
             </div>
-            <div v-if="mode === 'pages'" class="mt-6 flex justify-center">
+            <div v-if="mode === 'pages' && flow === 'paged'" class="mt-6 flex justify-center">
                 <div v-if="current?.image_url" class="relative w-full max-w-3xl">
                     <div v-if="!imageReady" class="skeleton absolute inset-0 min-h-[60vh] rounded-lg" aria-hidden="true"></div>
                     <Transition name="page-turn" mode="out-in">
@@ -255,7 +350,18 @@ const toggleBookmark = () => bookmark.value
                 </div>
                 <p v-else class="rounded-2xl bg-card shadow-soft p-6 text-sm text-ink/60 ring-1 ring-brown-soft/30">No preview for this page.</p>
             </div>
-            <article v-else class="mx-auto mt-6 max-w-3xl rounded-2xl bg-card shadow-soft px-5 py-8 ring-1 ring-brown-soft/30 sm:px-8 md:px-12 md:py-10">
+            <div v-else-if="mode === 'pages'" class="scroll-stack">
+                <figure v-for="p in pages" :id="`rs-page-${p.n}`" :key="p.n" :data-rs-page="p.n" class="scroll-page">
+                    <img v-if="p.image_url" :src="p.image_url" :alt="`${edition.title}, page ${p.n}`"
+                         :width="p.width" :height="p.height"
+                         :style="p.width && p.height ? { aspectRatio: `${p.width} / ${p.height}` } : undefined"
+                         loading="lazy" decoding="async"
+                         class="h-auto w-full max-w-full cursor-zoom-in rounded-lg bg-white shadow-xl ring-1 ring-brown-soft/30"
+                         @click="page = p.n; openReader(false)" />
+                    <p v-else class="rounded-2xl bg-card shadow-soft p-6 text-sm text-ink/60 ring-1 ring-brown-soft/30">No preview for this page.</p>
+                </figure>
+            </div>
+            <article v-else-if="flow === 'paged'" class="mx-auto mt-6 max-w-3xl rounded-2xl bg-card shadow-soft px-5 py-8 ring-1 ring-brown-soft/30 sm:px-8 md:px-12 md:py-10">
                 <div class="reading">
                     <p class="reading-kicker">Page {{ page }}</p>
                     <template v-for="(b, i) in currentBlocks" :key="i">
@@ -263,6 +369,18 @@ const toggleBookmark = () => bookmark.value
                         <p v-else>{{ b.text }}</p>
                     </template>
                     <p v-if="!currentBlocks.length" class="text-sm text-ink/60">No text on this page — switch to Original pages to see it.</p>
+                </div>
+            </article>
+            <article v-else class="mx-auto mt-6 max-w-3xl rounded-2xl bg-card shadow-soft px-5 py-8 ring-1 ring-brown-soft/30 sm:px-8 md:px-12 md:py-10">
+                <div class="reading">
+                    <section v-for="p in pages" :id="`rs-page-${p.n}`" :key="p.n" :data-rs-page="p.n" class="scroll-text-page">
+                        <p class="scroll-page-mark">Page {{ p.n }}</p>
+                        <template v-for="(b, i) in (blocks[p.n] || [])" :key="i">
+                            <h2 v-if="b.type === 'heading'">{{ b.text }}</h2>
+                            <p v-else>{{ b.text }}</p>
+                        </template>
+                        <p v-if="!(blocks[p.n] || []).length" class="text-sm text-ink/60">No text on this page — switch to Original pages to see it.</p>
+                    </section>
                 </div>
             </article>
             <div class="mx-auto mt-6 max-w-2xl rounded-2xl bg-card shadow-soft p-5 ring-1 ring-brown-soft/30">
@@ -309,7 +427,7 @@ const toggleBookmark = () => bookmark.value
 
         <Teleport to="body">
             <Transition name="reader">
-                <ImmersiveReader v-if="immersive" v-model:page="page" v-model:mode="mode" :edition="edition" :pages="pages" :blocks="blocks"
+                <ImmersiveReader v-if="immersive" v-model:page="page" v-model:mode="mode" v-model:flow="flow" :edition="edition" :pages="pages" :blocks="blocks"
                                  :start-at-cover="immersiveFromCover" @close="closeReader" />
             </Transition>
         </Teleport>
