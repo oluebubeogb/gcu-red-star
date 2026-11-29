@@ -17,7 +17,7 @@ const label = () => (props.notice.kind === 'obituary' ? 'In memoriam' : 'Congrat
         </button>
         <div class="p-5">
             <p class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] opacity-70">
-                <Icon :name="notice.kind === 'obituary' ? 'heart' : 'star'" />{{ label() }} · from {{ notice.advertiser }}
+                <Icon v-if="notice.kind === 'obituary'" name="heart" />{{ label() }} · from {{ notice.advertiser }}
             </p>
             <h3 class="mt-1.5 font-display text-lg font-bold leading-snug">{{ notice.title }}</h3>
             <p v-if="notice.body" class="mt-1.5 text-sm opacity-80">{{ notice.body }}</p>
@@ -28,7 +28,7 @@ const label = () => (props.notice.kind === 'obituary' ? 'In memoriam' : 'Congrat
             <div class="overflow-hidden rounded-2xl bg-card text-ink shadow-lift">
                 <SeedPicture :src="notice.image" :fallback="notice.image_fallback" :alt="notice.title" class="max-h-[65vh] w-full object-contain bg-ink" />
                 <div class="p-5">
-                    <p class="eyebrow"><Icon :name="notice.kind === 'obituary' ? 'heart' : 'star'" />{{ label() }} · from {{ notice.advertiser }}</p>
+                    <p class="eyebrow"><Icon v-if="notice.kind === 'obituary'" name="heart" />{{ label() }} · from {{ notice.advertiser }}</p>
                     <h3 class="mt-1 font-display text-xl font-bold">{{ notice.title }}</h3>
                     <p v-if="notice.body" class="mt-2 text-ink/80">{{ notice.body }}</p>
                     <button type="button" @click="close" class="btn-micro mt-4 inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-sm font-semibold text-milk"><Icon name="x" />Close</button>

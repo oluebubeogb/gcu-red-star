@@ -73,3 +73,8 @@
 ## Tests
 - New: `tests/Feature/SeedCoversTest.php` (covers, seed photos, Class of '83 attribution, command refresh, HQ image upload/remove), `tests/Feature/ContributionsTest.php`. Updated `Phase7Test` (pronouns no longer in the member payload).
 - Note: run `npm run build` before `php artisan test` (pages assert against the Vite manifest).
+
+## 11. Home hero stack, sponsored banner, notice icon
+- Hero magazines: the two flat brown/pink rectangles behind the latest cover are replaced by the latest three edition covers (`latest` from `PublicController::home()`, items with `cover_url`). Stacked and slightly rotated on desktop (real covers peeking, with shadows). On small screens they fan out (left −8°, centre upright, right +8°) so all three are visible without horizontal overflow. If fewer than three covers exist, earlier ones are reused and slightly dimmed. "Read the latest →" stays on the front cover. The empty state uses three copies of the badge card instead of colour blocks.
+- Sponsored `AdCard`: when an image is present the photo fills the card; a dark gradient rises from the bottom and the sponsored label, title, body and CTA sit in the lower ~40–50% in white. Banner and sidebar variants share this treatment; ads without an image keep the previous text card.
+- Notice card: the small star icon next to the Congratulations label is removed (the heart on obituaries is unchanged).

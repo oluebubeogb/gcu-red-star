@@ -1,4 +1,5 @@
 <script setup>
+import { computed } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import SiteLayout from '@/Layouts/SiteLayout.vue';
 import EditionCard from '@/Components/EditionCard.vue';
@@ -8,8 +9,33 @@ import AdCard from '@/Components/AdCard.vue';
 import Reveal from '@/Components/Reveal.vue';
 import Icon from '@/Components/Icon.vue';
 import NoticeCard from '@/Components/NoticeCard.vue';
-defineProps({ latest: Array, stats: Object, homecoming: Object, feature: Object, announcements: Array, banner: Object, notices: { type: Array, default: () => [] } });
+const props = defineProps({ latest: Array, stats: Object, homecoming: Object, feature: Object, announcements: Array, banner: Object, notices: { type: Array, default: () => [] } });
 const user = usePage().props.auth.user;
+
+/** Latest 3 edition covers for the hero stack. If fewer than 3 exist, reuse earlier covers (dimmed). */
+const heroCovers = computed(() => {
+    const source = (props.latest || []).filter((e) => e?.cover_url);
+    if (!source.length) return [];
+    return [0, 1, 2].map((i) => ({
+        edition: source[i] ?? source[i % source.length],
+        reused: i >= source.length,
+    }));
+});
+const heroSlots = computed(() => {
+    const covers = heroCovers.value;
+    if (!covers.length) return [];
+    const slot = (item, pos) => ({
+        item,
+        pos,
+        href: (pos === 'front' || !item.reused) ? route('editions.show', item.edition.slug) : null,
+    });
+    return [slot(covers[1], 'left'), slot(covers[2], 'right'), slot(covers[0], 'front')];
+});
+const coverSrcset = (edition) => (
+    edition.cover_thumb_url && edition.cover_thumb_url !== edition.cover_url
+        ? `${edition.cover_thumb_url} 480w, ${edition.cover_url} 1055w`
+        : undefined
+);
 const pillars = [
     { t: 'Comfort Reading', i: 'text', d: 'On your phone, every article flows in one clean column — no pinch-zooming, no sideways scrolling.' },
     { t: 'The original magazine', i: 'image', d: 'On desktop, every page exactly as it was printed: photographs, typography and adverts preserved.' },
@@ -33,24 +59,34 @@ const pillars = [
                         <Link v-else :href="route('contribute')" class="btn-micro inline-flex items-center gap-2 rounded-full border border-white/40 px-6 py-3 text-sm font-bold text-white hover:bg-white/10"><Icon name="pen" />Contribute</Link>
                     </div>
                 </div>
-                <Link v-if="latest[0]?.cover_url" :href="route('editions.show', latest[0].slug)" class="group flex justify-center" :aria-label="`Read ${latest[0].title}`">
-                    <div class="relative">
-                        <div class="absolute inset-0 -rotate-6 rounded-2xl bg-brown"></div>
-                        <div class="absolute inset-0 rotate-3 rounded-2xl bg-pink"></div>
-                        <img :src="latest[0].cover_url" :srcset="latest[0].cover_thumb_url && latest[0].cover_thumb_url !== latest[0].cover_url ? `${latest[0].cover_thumb_url} 480w, ${latest[0].cover_url} 1055w` : undefined"
-                             sizes="(min-width: 768px) 260px, 200px" :alt="`Cover of ${latest[0].title}`" fetchpriority="high" decoding="async"
-                             class="relative aspect-[5/7] w-48 rounded-2xl object-cover object-top shadow-2xl transition duration-300 group-hover:-translate-y-1 md:w-64" />
-                        <span class="absolute -bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-milk px-4 py-1.5 text-xs font-bold text-star shadow-lg">Read the latest →</span>
+                <div v-if="heroSlots.length" class="flex justify-center">
+                    <div class="hero-stack">
+                        <component v-for="slot in heroSlots" :key="slot.pos"
+                                   :is="slot.href ? Link : 'div'"
+                                   :href="slot.href || undefined"
+                                   :class="['hero-mag', `hero-mag--${slot.pos}`]"
+                                   :aria-label="slot.href ? `Read ${slot.item.edition.title}` : undefined"
+                                   :aria-hidden="slot.href ? undefined : true">
+                            <img :src="slot.item.edition.cover_url" :srcset="coverSrcset(slot.item.edition)"
+                                 sizes="(min-width: 768px) 260px, 160px"
+                                 :alt="slot.href ? `Cover of ${slot.item.edition.title}` : ''"
+                                 :fetchpriority="slot.pos === 'front' ? 'high' : undefined"
+                                 decoding="async"
+                                 :class="['hero-mag-img', { 'hero-mag-img--reused': slot.item.reused }]" />
+                            <span v-if="slot.pos === 'front'" class="hero-mag-cta">Read the latest →</span>
+                        </component>
                     </div>
-                </Link>
-                <div v-else class="hidden justify-center md:flex">
-                    <div class="relative">
-                        <div class="absolute inset-0 -rotate-6 rounded-2xl bg-brown"></div>
-                        <div class="absolute inset-0 rotate-3 rounded-2xl bg-pink"></div>
-                        <div class="relative flex h-80 w-60 flex-col items-center justify-center rounded-2xl bg-milk p-6 text-ink shadow-2xl">
-                            <img src="/gcu-badge.png" alt="GCU badge" class="h-28 w-28 object-contain" />
-                            <p class="mt-5 font-masthead text-2xl font-bold">The Red <span class="text-star">Star</span></p>
-                            <p class="mt-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-brown">Next edition · coming soon</p>
+                </div>
+                <div v-else class="flex justify-center">
+                    <div class="hero-stack">
+                        <div class="hero-mag hero-mag--left" aria-hidden="true"><div class="hero-mag-placeholder"></div></div>
+                        <div class="hero-mag hero-mag--right" aria-hidden="true"><div class="hero-mag-placeholder"></div></div>
+                        <div class="hero-mag hero-mag--front">
+                            <div class="hero-mag-placeholder hero-mag-placeholder--front">
+                                <img src="/gcu-badge.png" alt="GCU badge" class="h-20 w-20 object-contain md:h-28 md:w-28" />
+                                <p class="mt-4 font-masthead text-xl font-bold md:text-2xl">The Red <span class="text-star">Star</span></p>
+                                <p class="mt-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-brown">Next edition · coming soon</p>
+                            </div>
                         </div>
                     </div>
                 </div>
