@@ -7,8 +7,8 @@ defineProps({ ad: Object, banner: Boolean });
     <component :is="ad.url ? 'a' : 'div'" v-if="ad" :href="ad.url" target="_blank" rel="noopener sponsored"
                :class="ad.image
                    ? (banner
-                       ? 'relative isolate aspect-[16/10] min-h-[16rem] sm:aspect-[16/9] sm:min-h-[18rem] md:aspect-[21/9] md:min-h-[20rem]'
-                       : 'relative isolate min-h-[14rem] aspect-[16/11]')
+                       ? 'relative isolate w-full min-w-0 max-w-full min-h-[16rem] sm:aspect-[16/9] sm:min-h-[18rem] md:aspect-[21/9] md:min-h-[20rem]'
+                       : 'relative isolate w-full min-w-0 max-w-full min-h-[14rem]')
                    : ''"
                class="card-lift group block overflow-hidden rounded-2xl bg-card shadow-soft ring-1 ring-brown-soft/30">
         <template v-if="ad.image">
