@@ -387,7 +387,7 @@ onBeforeUnmount(() => {
                 </template>
                 <article v-else class="reading ir-article ir-scroll-article" :class="prefs.font === 'sans' ? 'reading-sans' : ''" :style="{ '--reader-scale': prefs.scale }">
                     <section v-for="p in pages" :id="`ir-page-${p.n}`" :key="`t${p.n}`" :data-rs-page="p.n" class="scroll-text-page">
-                        <p class="scroll-page-mark">{{ edition.title }} · Page {{ p.n }}</p>
+                        <h2 class="sr-only">Page {{ p.n }}</h2>
                         <template v-for="(b, i) in blocksFor(p.n)" :key="i">
                             <h2 v-if="b.type === 'heading'">{{ b.text }}</h2>
                             <p v-else>{{ b.text }}</p>

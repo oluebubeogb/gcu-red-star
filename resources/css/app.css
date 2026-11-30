@@ -714,7 +714,7 @@ select:not(.rs-select-native):focus {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 1.25rem;
+    gap: clamp(3rem, 6vw, 5rem);
     width: 100%;
     max-width: 48rem;
     min-width: 0;
@@ -728,26 +728,10 @@ select:not(.rs-select-native):focus {
 }
 .scroll-page img { display: block; }
 .scroll-text-page { scroll-margin-top: calc(57px + 7.5rem); }
-.scroll-page-mark {
-    display: flex;
-    align-items: center;
-    gap: .75rem;
-    margin: 2.25rem 0 1rem;
-    font-family: theme('fontFamily.sans');
-    font-size: .72rem;
-    font-weight: 700;
-    letter-spacing: .16em;
-    text-transform: uppercase;
-    color: theme('colors.brown.DEFAULT');
+/* A clear blank band between pages — no rules, titles or page numbers. */
+.scroll-text-page + .scroll-text-page {
+    padding-top: clamp(3.5rem, 7vw, 5rem);
 }
-.scroll-page-mark::before,
-.scroll-page-mark::after {
-    content: "";
-    flex: 1 1 auto;
-    height: 1px;
-    background: rgba(107, 68, 35, .2);
-}
-.scroll-text-page:first-child .scroll-page-mark { margin-top: 0; }
 
 .ir-stage.is-scroll {
     overflow-x: hidden;
@@ -760,7 +744,7 @@ select:not(.rs-select-native):focus {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 1.25rem;
+    gap: clamp(3rem, 6vw, 5rem);
     padding: calc(max(.5rem, env(safe-area-inset-top)) + 3.75rem) max(.75rem, env(safe-area-inset-right)) calc(max(.6rem, env(safe-area-inset-bottom)) + 4.5rem) max(.75rem, env(safe-area-inset-left));
 }
 .ir-scroll.is-text {
@@ -784,10 +768,6 @@ select:not(.rs-select-native):focus {
 .ir-scroll-article .scroll-text-page {
     scroll-margin-top: calc(max(.5rem, env(safe-area-inset-top)) + 4.25rem);
 }
-.immersive-reader.theme-dark .scroll-page-mark { color: #C9AE94; }
-.immersive-reader.theme-dark .scroll-page-mark::before,
-.immersive-reader.theme-dark .scroll-page-mark::after { background: rgba(236, 229, 219, .18); }
-.immersive-reader.theme-sepia .scroll-page-mark { color: #7A5434; }
 
 @media (prefers-reduced-motion: reduce) {
     .scroll-page, .scroll-text-page, .ir-scroll-item { scroll-behavior: auto; }

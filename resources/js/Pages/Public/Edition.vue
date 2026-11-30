@@ -374,7 +374,7 @@ const toggleBookmark = () => bookmark.value
             <article v-else class="mx-auto mt-6 max-w-3xl rounded-2xl bg-card shadow-soft px-5 py-8 ring-1 ring-brown-soft/30 sm:px-8 md:px-12 md:py-10">
                 <div class="reading">
                     <section v-for="p in pages" :id="`rs-page-${p.n}`" :key="p.n" :data-rs-page="p.n" class="scroll-text-page">
-                        <p class="scroll-page-mark">Page {{ p.n }}</p>
+                        <h2 class="sr-only">Page {{ p.n }}</h2>
                         <template v-for="(b, i) in (blocks[p.n] || [])" :key="i">
                             <h2 v-if="b.type === 'heading'">{{ b.text }}</h2>
                             <p v-else>{{ b.text }}</p>
