@@ -6,6 +6,7 @@ use App\Models\Ad;
 use App\Models\Business;
 use App\Models\Sponsorship;
 use App\Models\Edition;
+use App\Models\User;
 use App\Support\DemoData;
 use App\Support\SeedArt;
 use Illuminate\Console\Command;
@@ -18,7 +19,7 @@ class SeedCoversCommand extends Command
 {
     protected $signature = 'redstar:seed-covers';
 
-    protected $description = 'Apply the bundled cover art and ad/notice photos to existing seeded (demo) records';
+    protected $description = 'Apply the bundled cover art, ad/notice photos, sponsor logos and member profile photos to existing seeded (demo) records';
 
     public function handle(): int
     {
@@ -60,6 +61,19 @@ class SeedCoversCommand extends Command
             $l += Business::where('is_demo', true)->where('name', $name)->update(['logo_path' => $key]);
         }
         $this->info("Updated {$l} sponsor/business logo(s).");
+
+        // Age-matched profile photos for the seeded members. Only is_demo users, and only those still on a seeded
+        // avatar (none, or a seed/ key) — a photo a demo member uploaded themselves is left alone.
+        $a = 0;
+        User::where('is_demo', true)->orderBy('id')->each(function (User $user) use (&$a) {
+            if ($user->avatar_path && ! str_starts_with($user->avatar_path, 'seed/')) { $this->line("skip avatar {$user->username} (own photo)"); return; }
+            $key = DemoData::bundledAvatar($user->name, $user->username);
+            if (! $key) { $this->line("skip avatar {$user->username} (no bundled photo)"); return; }
+            $user->forceFill(['avatar_path' => $key])->save();
+            $this->info("avatar {$user->username} ← {$key}");
+            $a++;
+        });
+        $this->info("Updated {$a} member photo(s).");
         return self::SUCCESS;
     }
 }

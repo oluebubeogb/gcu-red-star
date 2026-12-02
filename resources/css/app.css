@@ -162,6 +162,12 @@ html.reader-open, html.reader-open body { overflow: hidden; overscroll-behavior:
 .ir-label { display: inline-flex; align-items: center; gap: .5rem; }
 .ir-label .icon { opacity: .6; }
 .ir-seg button.on { background: var(--ir-accent); color: #fff; opacity: 1; }
+
+@media (max-width: 639px) {
+    .ir-top .ir-seg { font-size: .75rem; }
+    .ir-top .ir-seg button { padding: .35rem .55rem; gap: .25rem; }
+}
+
 .theme-dark .ir-seg button.on { color: #141110; }
 
 .ir-sheet {

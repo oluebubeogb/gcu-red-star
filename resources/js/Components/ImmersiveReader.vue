@@ -305,17 +305,18 @@ onBeforeUnmount(() => {
 <template>
     <div ref="root" class="immersive-reader" :class="[`theme-${prefs.theme}`, { 'chrome-hidden': !chrome }]"
          role="dialog" aria-modal="true" :aria-label="`Reading ${edition.title}`" @mousemove="onMouseMove">
+        <p class="sr-only" aria-live="polite">{{ indicator }}</p>
         <!-- Top bar -->
         <header class="ir-bar ir-top" :aria-hidden="!chrome">
             <button ref="closeBtn" type="button" class="ir-icon" @click="close" aria-label="Exit reader">
                 <Icon name="x" class="!h-5 !w-5" />
             </button>
-            <div class="min-w-0 flex-1 px-2 text-center">
+            <div class="ir-title hidden min-w-0 flex-1 px-2 text-center sm:block">
                 <p class="truncate text-sm font-bold leading-tight">{{ edition.title }}</p>
-                <p class="text-[11px] font-semibold uppercase tracking-[0.16em] opacity-60" aria-live="polite">{{ indicator }}</p>
+                <p class="text-[11px] font-semibold uppercase tracking-[0.16em] opacity-60">{{ indicator }}</p>
             </div>
-            <div class="flex items-center gap-1">
-                <div class="ir-seg hidden sm:flex" role="group" aria-label="Reading mode">
+            <div class="flex shrink-0 items-center gap-1">
+                <div class="ir-seg" role="group" aria-label="Reading mode">
                     <button type="button" :class="{ on: mode === 'pages' }" @click="mode = 'pages'"><Icon name="image" />Pages</button>
                     <button type="button" :class="{ on: mode === 'comfort' }" @click="mode = 'comfort'"><Icon name="text" />Text</button>
                 </div>
@@ -331,13 +332,6 @@ onBeforeUnmount(() => {
         <!-- Settings sheet -->
         <Transition name="ir-fade">
             <div v-if="settingsOpen" class="ir-sheet" @click.stop>
-                <div class="ir-row sm:hidden">
-                    <span class="ir-label"><Icon name="book-open" />Mode</span>
-                    <div class="ir-seg" role="group" aria-label="Reading mode">
-                        <button type="button" :class="{ on: mode === 'pages' }" @click="mode = 'pages'"><Icon name="image" />Pages</button>
-                        <button type="button" :class="{ on: mode === 'comfort' }" @click="mode = 'comfort'"><Icon name="text" />Text</button>
-                    </div>
-                </div>
                 <div class="ir-row">
                     <span class="ir-label"><Icon :name="isScroll ? 'arrow-up-down' : 'columns'" />Paging</span>
                     <div class="ir-seg" role="group" aria-label="Paging">

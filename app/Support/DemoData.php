@@ -114,7 +114,9 @@ final class DemoData
             $email = self::emailFor($first, $last, $usedEmails);
             $username = self::usernameFor($first, $last, $usedNames);
             $initials = mb_strtoupper(mb_substr($first, 0, 1).mb_substr($last, 0, 1));
-            $avatar = SeedArt::avatar("seed/avatars/{$username}.webp", $initials, $house ?? '');
+            // A bundled, age-matched photo when one exists for this name; the coloured-initials tile otherwise.
+            $avatar = self::bundledAvatar("$first $last", $username)
+                ?? SeedArt::avatar("seed/avatars/{$username}.webp", $initials, $house ?? '');
 
             $user = new User();
             $user->forceFill([
@@ -140,6 +142,16 @@ final class DemoData
             $users->push($user);
         }
         return $users;
+    }
+
+    /**
+     * Bundled profile photo (resources/seed/images/avatars/{Str::slug(name)}.webp, credits in CREDITS.md) →
+     * seed/avatars/{username}-photo.webp (+ -fallback.jpg). Null when no photo is bundled for that name.
+     * A new key (not the old initials tile's) so browsers and caches never keep showing the tile.
+     */
+    public static function bundledAvatar(string $name, string $username): ?string
+    {
+        return SeedArt::bundledImage('avatars/'.Str::slug($name), "seed/avatars/{$username}-photo");
     }
 
     /** firstname.gcu@collab.name.ng, or firstname.lastname.gcu@… when the first name is already taken. */
@@ -496,7 +508,7 @@ final class DemoData
     private static function seededKeys(): array
     {
         $keys = [];
-        foreach (User::where('is_demo', true)->whereNotNull('avatar_path')->pluck('avatar_path') as $k) $keys[] = $k;
+        foreach (User::where('is_demo', true)->whereNotNull('avatar_path')->pluck('avatar_path') as $k) { $keys[] = $k; $keys[] = preg_replace('/\.webp$/', '-fallback.jpg', $k); }
         foreach (Edition::where('is_demo', true)->get() as $e) {
             if ($e->cover_path) array_push($keys, $e->cover_path, ...array_values(Edition::coverVariantKeys($e->cover_path)));
             if ($e->pdf_path) $keys[] = $e->pdf_path;
